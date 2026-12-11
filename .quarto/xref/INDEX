@@ -13,5 +13,14 @@
   },
   "index.qmd": {
     "index.html": "4939dcec"
+  },
+  "fpga.qmd": {
+    "fpga.html": "9baf2219"
+  },
+  "about.qmd": {
+    "about.html": "805d62e5"
+  },
+  "mcu.qmd": {
+    "mcu.html": "7ec76ebf"
   }
 }

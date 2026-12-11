@@ -24,7 +24,7 @@ The original proposed specifications are listed here. Two specs changed during t
 
 ## Specifications Result
 
-All 13 specs were met. The link ran 5 min with 0 checksum errors, and the displayed heart rate matched an Apple Watch. We captured the timing-critical signals on a Keysight DSOX1204G oscilloscope and plotted the synthetic PPG test in Python.
+All 12 specs were met. The link ran 5 min with 0 checksum errors, and the displayed heart rate matched an Apple Watch. We captured the timing-critical signals on a Keysight DSOX1204G oscilloscope and plotted the synthetic PPG test in Python.
 
 * Simultaneous data signal acquisition from the PPG and GSR sensors
 
