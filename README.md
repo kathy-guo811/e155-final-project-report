@@ -3,11 +3,12 @@
 Quarto website for the E155 (Microprocessor-Based Systems) final project at Harvey Mudd College by Ishita Raje and Kathy Guo.
 
 ## Pages
-- `index.qmd`: abstract, specifications, system overview, photos
-- `design.qmd`: schematic, FPGA design, MCU design, new hardware
-- `results.qmd`: spec results table, oscilloscope captures, full-session plot
-- `documentation.qmd`: source code link, bill of materials, references
-- `team.qmd`: team bios and acknowledgements
+- `index.qmd`: abstract, system block diagram, photos, acknowledgements
+- `documentation.qmd`: schematic, new hardware, references, bill of materials
+- `fpga.qmd`: FPGA design and testbenches
+- `mcu.qmd`: MCU design
+- `results.qmd`: specs and how each one was verified, with scope captures
+- `about.qmd`: team
 
 Images are in `images/`.
 

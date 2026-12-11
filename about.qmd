@@ -1,0 +1,57 @@
+---
+title: "About the Team"
+format:
+  html:
+    toc: false
+    anchor-sections: false
+---
+
+:::: {.team-container}
+
+::: {.team-member}
+<div class="member-name">Kathy Guo</div>
+
+![](images/kathy_guo.jpg){.profile-img}
+
+::: {.social-links}
+[LinkedIn](https://www.linkedin.com/in/kathy-guo-/) |
+[GitHub](https://github.com/kathy-guo811) |
+[Website](https://kathy-guo811.github.io/hmc-e155-portfolio/)
+:::
+
+Kathy Guo is a junior engineering major at Harvey Mudd College. Her academic interest lies within robotics and human-centered design. Outside of the classroom, you can find her woodworking, making matcha, cafe hopping, and going on spontaneous road trips!
+:::
+
+::: {.team-member}
+<div class="member-name">Ishita Raje</div>
+
+![](images/ishita_raje.jpg){.profile-img}
+
+::: {.social-links}
+[LinkedIn](https://www.linkedin.com/in/ishita-raje/) |
+[GitHub](https://github.com/iraje02) |
+[Website](https://iraje02.github.io/portfolio/)
+:::
+
+Ishita Raje is a junior engineering major at Harvey Mudd College, interested in building technologies at the intersection of hardware, computation, and the life sciences. She enjoys working across disciplines to turn technical ideas into physical, testable systems, as well as playing tennis!
+:::
+
+::::
+
+```{=html}
+<style>
+h1.title { text-align: center; }
+.team-container {
+  display: flex; flex-wrap: wrap; gap: 3rem;
+  justify-content: center; margin-top: 2rem;
+}
+.team-member {
+  flex: 1; min-width: 300px; max-width: 600px;
+  text-align: center; display: flex; flex-direction: column; align-items: center;
+}
+.member-name { font-size: 1.75rem; font-weight: 600; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+.profile-img { width: 260px; height: 260px; object-fit: cover; border-radius: 50%; margin: 1rem 0; }
+.social-links { margin-bottom: 1rem; }
+.team-member p { text-align: left; }
+</style>
+```

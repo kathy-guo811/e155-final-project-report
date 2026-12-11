@@ -1,0 +1,77 @@
+---
+title: "MCU Design"
+---
+
+## Overview
+
+The MCU is the system controller: it reads the PPG sensor, collects the processed GSR data from the FPGA, combines both into a response score, and updates the display. Every 10 ms, a timer (TIM2) starts one pass that does five things in order: check the buttons and session, update the score, redraw the TFT, read the PPG sensor, and read the FPGA.
+
+### Session Control (`SESSION.c`, `main.c`)
+
+The Start and Reset buttons run the test. Start begins a 30 s calibration, then 2 min of questioning split into six 20 s questions, then a results screen. Reset returns to idle at any time. Each button must read the same level for three passes (30 ms) before a press counts, so a single press is never read twice.
+
+### Heart-Rate Sensing (`MAX30102.c`, `STM32L432KC_I2C.c`, `PPG_PROC.c`)
+
+The MCU reads the MAX30102's infrared (IR) channel over I²C at 100 Hz. Each sample goes through five steps:
+
+1. The first reading is subtracted from every later one, leaving only the pulse. The signal is then flipped, because the raw IR value dips at each beat and the flipped signal peaks there instead.
+2. A second-order Butterworth band-pass filter (0.5–4 Hz) removes slow drift from breathing and hand movement (below 0.5 Hz) and fast noise (above 4 Hz). The range covers heart rates from 30 to 240 bpm.
+3. The MCU tracks a decaying envelope of the recent peak height, which falls by 0.5% per sample (about a 2 s time constant). A beat starts when the signal rises above 35% of the envelope, so detection adjusts to both strong and weak pulses. The highest point before the signal falls back below the threshold is the beat.
+4. After each beat, the MCU ignores new peaks for at least 300 ms (or half the recent beat interval, whichever is longer), which skips the small second bump in each pulse (the dicrotic notch). The time between beats (the inter-beat interval, or IBI) is kept only if it is between 300 and 2000 ms and within 0.7–1.3× the recent median. Three rejections in a row clear the history so that a real change in heart rate is picked up.
+5. Heart rate is 60000 divided by the median of the last 5 IBIs, which keeps one bad beat from skewing it. Heart-rate variability (RMSSD) is the typical change between consecutive IBIs over the last 8.
+
+If the IR reading drops below 50,000, no finger is on the sensor and processing resets. The first 2 s after a finger is placed are skipped while the filter settles.
+
+### FPGA Communication (`FPGA_FRAME.c`, `STM32L432KC_SPI.c`)
+
+Every 10 ms, the MCU, as SPI master, reads the 16-byte frame in Table 1 from the FPGA. The frame holds the raw, filtered and baseline GSR values, the change from baseline, and the number and amplitude of SCRs. The MCU checks three things in each frame:
+
+- the first byte must be 0xA5
+- a XOR checksum in the last byte must match, which catches corrupted bits
+- a sequence number must go up by one from the previous frame, which catches lost frames
+
+The FPGA produces only 32 new samples per second, but the MCU reads 100 frames per second, so the `new_sample` flag marks which frames carry fresh data. The MCU also drives the `mcu_cal` line, which it raises 13 s into calibration to tell the FPGA when to record its baseline.
+
+### Baselines and Response Score (`SCORE.c`)
+
+During the 30 s calibration, the MCU records the person's resting heart rate, heart-rate variability and GSR noise level. Everything during questioning is measured against these.
+
+During questioning, the MCU combines four signals into a live 0–100 score (Table 3). Each signal is first converted into a part from 0 to 1 that grows in proportion to how far the signal has moved from the person's resting baseline: 0 means no change, and 1 means a strong reaction. The amount of change that counts as a strong reaction is that signal's full scale. A change beyond full scale still counts as 1, so one extreme reaction can't drown out the other signals.
+
+| Component                  | Weight | Full scale                          |
+|----------------------------|--------|-------------------------------------|
+| GSR delta above baseline   | 0.35   | 5 resting standard deviations (SDs) |
+| SCR events (decaying)      | 0.30   | Per-event amplitude                 |
+| Heart rate above baseline  | 0.25   | 4 SDs (min SD 3 bpm)                |
+| RMSSD drop (HRV)           | 0.10   | 50% below baseline                  |
+
+: Table 3: Response score components
+
+### Per-Question Results (`SESSION.c`)
+
+For each question, the MCU measures how much the GSR changed 1–10 s after the question was asked. At the end, it names the question with the biggest reaction, or reports "too close" if no question clearly stands out.
+
+### Display (`ILI9488.c`, `SCREEN.c`, `PLOT.c`)
+
+The TFT shows live PPG and GSR waveforms, heart rate, GSR change, the score, the current question and a countdown. At the end of a session, it switches to a summary screen. Redrawing the whole screen takes about 370 ms, far longer than one 10 ms pass, so the MCU redraws only what changed:
+
+- **Sweeping plots:** each new sample draws one column at a cursor that moves left to right and wraps around, like a heart monitor. A few blank columns are kept ahead of the cursor so the newest point is easy to see.
+- **One number per pass:** heart rate, GSR change, SCR count, the status bar and the score are each redrawn on their own pass, 20 passes apart out of every 100. They are never redrawn in the same pass, which keeps each pass's drawing time short.
+
+### Debug Output (`UART_PRINT.c`, `STM32L432KC_USART.c`)
+
+All sensor data, beats, scores and link-error counts stream over UART to a laptop for live plotting and logging. Each line starts with a prefix that identifies its contents (Table 4). [Here](https://drive.google.com/file/d/1gtHpvXgG_S0-48MbqTF6rjTCQej4W9-p/view?usp=sharing) is a sample of the debug file.
+
+| Prefix | Meaning |
+|--------|---------|
+| P      | Each raw PPG sample (red, IR), 100 per second |
+| B      | Each detected beat: peak index, IBI, heart rate, RMSSD (IBI = 0 if the beat was rejected) |
+| G      | Each new GSR sample from the FPGA: sequence, raw, filtered, baseline, delta, status, SCR count, SCR amplitude |
+| S      | Score, heart rate, GSR delta, SCR count and the four score parts, once per second during questioning |
+| \#     | Session events, calibration baselines, final results, and link-error counts (once per second) |
+
+: Table 4: UART debug line prefixes
+
+### Verification
+
+We tested the MCU code on a computer before running it on the board. `test_session.c` runs the session, score and per-question code through a simulated session, and all 27 of its checks pass, including button debouncing, the per-question "too close" rule and SCR counting in the score. `test_ppg_proc.c` runs `PPG_PROC.c` on IR data and prints each beat in the same format as the UART B lines, so its output can be compared with the Python model (`ppg_model.py`). On the board, the link-error counts in the UART stream track header, checksum and sequence errors once per second, and `tft_compare.py` displays the UART data next to the TFT to confirm that the displayed values match.

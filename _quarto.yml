@@ -1,0 +1,28 @@
+project:
+  type: website
+
+website:
+  title: "Multisensor Polygraph"
+  site-url: "https://kathy-guo811.github.io/e155-final-project-report/"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: documentation.qmd
+        text: Documentation
+      - href: fpga.qmd
+        text: FPGA
+      - href: mcu.qmd
+        text: MCU
+      - href: results.qmd
+        text: Results
+      - href: about.qmd
+        text: Team
+
+format:
+  html:
+    theme:
+      - cosmo
+      - brand
+    css: styles.css
+    toc: true

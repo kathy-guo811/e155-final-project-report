@@ -1,0 +1,32 @@
+---
+title: "Multisensor Polygraph"
+---
+## Project Abstract
+In our E155 MicroPs project, we built a real-time, two-sensor polygraph that measures how far a person's physiology moves from their own resting baseline while they answer questions. A MAX30102 photoplethysmography (PPG) sensor tracks heart rate and heart-rate variability, and a galvanic skin response (GSR) sensor tracks skin conductance. An UPduino v3.1 FPGA samples the GSR signal through an ADS1118 16-bit ADC at 32 Hz, stores it in block RAM, filters it, and detects skin conductance responses (SCRs) in hardware.
+
+Additionally, an STM32L432KC MCU reads the PPG sensor over I²C at 100 Hz, detects heartbeats, pulls a 16-byte GSR frame from the FPGA over SPI every 10 ms, and combines both signals into a 0–100 response score. The device draws all waveforms, heart rate, GSR change, and the live score on a 3.5-inch 480×320 ILI9488 TFT. A session starts with a 30-second calibration, then 2 minutes of questioning in six 20-second slots, and ends with a summary per question that names the question with the largest GSR response.
+
+![The finished polygraph](images/polygraph_final.jpg){width=60%}
+
+## System Block Diagram
+![](images/system_block_diagram.png)
+
+The work is split by signal so the FPGA turns raw GSR into features, and the MCU handles the PPG sensor, which combines both signals and drives the TFT display. The GSR signal goes from the sensor to the ADS1118 ADC, then to the FPGA, then to the MCU. The PPG sensor connects straight to the MCU over I²C. Thirteen seconds into the 30 s calibration, once the electrodes have settled, the MCU raises `mcu_cal`, and the FPGA averages the GSR samples into its baseline while that line is high.
+
+## Polygraph in Use
+
+::: {layout-ncol=2}
+![Polygraph setup](images/polygraph_setup.jpg)
+
+![Calibration screen](images/screen_calibration.jpg)
+:::
+
+::: {layout-ncol=2}
+![Question screen](images/screen_question.jpg)
+
+![Summary screen](images/screen_summary.jpg)
+:::
+
+## Acknowledgements
+
+We would like to thank Prof. Spencer, Prof. Brake and all MicroPs grutors for their help and support throughout the project. We would also like to thank our first tester, [Ali El Seblani](https://www.linkedin.com/in/alielseblani/), for providing valuable feedback and improving our calibration and questioning flow by sitting through many early sessions.
