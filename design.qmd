@@ -1,0 +1,174 @@
+---
+title: "Design"
+---
+
+# Schematics
+
+The system runs from USB power through the Nucleo-32 and UPduino, and the MCU talks to three devices on three separate buses, so no bus is shared. Our schematic is shown below:
+
+::: {.callout-note appearance="simple" title="Expand to see the schematic" icon=false collapse="true"}
+![Figure 2: Schematic](images/schematic.png)
+:::
+
+# FPGA Design
+
+The FPGA handles the entire GSR path, from ADC sampling to skin conductance response (SCR) detection, and gives the MCU a finished data frame. It runs at 12 MHz from the FPGA's internal high-frequency oscillator (48 MHz ÷ 4), with a 4-bit counter that holds the design in reset for the first 15 clock cycles after power-up. Figure 3 shows how the modules connect in the top-level module, `final_project`.
+
+::: {.callout-note appearance="simple" title="Expand to see the FPGA block diagram" icon=false collapse="true"}
+![Figure 3: FPGA block diagram. Solid boxes are module instances; dashed boxes are logic written directly in the module.](images/fpga_block_diagram.png)
+:::
+
+### Sampling and ADC Interface
+
+A counter in `tick_gen` pulses every 375,000 clock cycles (12 MHz ÷ 375,000 = 32 Hz), which sets the GSR sample rate. On each pulse, `ads1118_spi` runs a four-state FSM (IDLE, CS_SETUP, SHIFT, CS_HOLD) that sends the configuration word 0xC56B to the ADS1118 at 1 MHz in SPI mode 1. This word sets the ADC to take one measurement per request, read the GSR voltage on AIN0 relative to ground, and use a ±2.048 V range, where each 16-bit code represents 62.5 µV.
+
+The data rate is set to 64 samples per second (SPS), so each conversion takes 1/64 s ≈ 15.6 ms. While the FPGA sends a new configuration word, the ADC sends back the result of the previous conversion. That conversion always finishes before the next tick 31.25 ms later, so the FPGA never has to check whether the data is ready. We chose this rate over a faster one because slower conversions average over a longer time and give a less noisy reading.
+
+The ADC's output (MISO) passes through a two-flop synchronizer before it is used. Because each transfer returns the previous conversion, the first reading after power-up is always 0. The top-level module discards this sample so that the jump from 0 to the real GSR level is not detected as an SCR.
+
+### Sample Buffer (`gsr_buffer.sv`)
+
+`gsr_buffer` stores each raw sample in a 1024 × 16 circular buffer, which holds the last 32 s of data. It uses a registered read and no reset on the memory array, so synthesis maps it to the iCE40's embedded block RAM (EBR) instead of logic cells. The write pointer wraps on its own, and the top-level module reads the newest sample at wptr − 1.
+
+### Low-Pass Filter (`gsr_filter.sv`)
+
+`gsr_filter` is a first-order IIR low-pass filter,
+$$y[n] = y[n-1] + \frac{x[n] - y[n-1]}{2^K}$$
+with K = 5. At 32 Hz, this gives a time constant of about 1 s, which removes fast noise and spikes but keeps the slower changes caused by skin conductance. Dividing by 2^K^ is a single arithmetic shift. To keep changes smaller than 2^K^ codes from rounding to zero, the filter stores y × 2^K^ in its accumulator and uses only the upper bits as the output. The first sample loads the accumulator directly, so the output starts at the signal level instead of rising slowly from zero. To validate the design, we wrote a Python model of the filter (`gen_filter_vectors.py`) to generate test vectors, and the testbench confirmed that the hardware output matched the model bit by bit.
+
+### Baseline and SCR Detection (`gsr_features.sv`)
+
+While the MCU holds `mcu_cal` high, `gsr_features` averages the filtered signal in blocks of 512 samples (a 9-bit shift) and keeps the most recent full block's average as the baseline. Delta is the filtered value minus the baseline. A three-state FSM (IDLE, RISING, PEAK) detects SCRs in three steps:
+
+1. A response starts when the filtered signal rises by more than 40 codes (2.5 mV) between samples.
+2. The FSM tracks the peak until the rise stops.
+3. It then records the amplitude (peak − onset) and increments an 8-bit count.
+
+The detector stays off during calibration, and its `scr_active` output drives the board's active-low LED.
+
+### Frame Builder and SPI Slave (`gsr_frame.sv`, `spi_slave_tx.sv`)
+
+Three clock cycles after each new sample, `gsr_frame` latches every value into the 16-byte frame in Table 1. This delay gives the buffer, filter and feature logic time to settle. `spi_slave_tx` latches the frame when the MCU pulls CS low and shifts it out MSB first on falling SCLK edges (SPI mode 0). Because the MCU's SPI clock is not related to the FPGA's 12 MHz clock, `spi_slave_tx` passes SCLK and CS through two-flop synchronizers before using them. This delays each edge by about 250 ns, so SCLK must be slow enough for the next bit to reach MISO before the MCU samples it. In simulation the link worked up to 2 MHz, and we run it at 1.25 MHz for margin. The MCU reads a frame every 10 ms, but new samples arrive only at 32 Hz, so most frames repeat the previous data. The `new_sample` status bit marks the frames that carry fresh data. The sequence number goes up with every frame read, and the XOR checksum lets the MCU detect corrupted transfers.
+
+| Byte  | Field                             |
+|-------|-----------------------------------|
+| 0     | Header 0xA5                       |
+| 1     | Sequence number                   |
+| 2–3   | Raw ADC code                      |
+| 4–5   | Filtered                          |
+| 6–7   | Baseline                          |
+| 8–9   | Delta                             |
+| 10    | Status {scr_active, new_sample}   |
+| 11    | SCR count                         |
+| 12–13 | Last SCR amplitude                |
+| 14    | Reserved (0)                      |
+| 15    | XOR checksum of bytes 0–14        |
+
+: Table 1: FPGA-to-MCU frame format
+
+### Verification and Resource Use
+
+We tested each module in simulation before testing the full design (Table 2), and all six testbenches passed.
+
+| Testbench          | What is checked |
+|--------------------|-----------------|
+| `tb_ads1118`       | Configuration word, bit order, SCLK speed and the one-sample data delay against an ADS1118 model |
+| `tb_gsr_buffer`    | Writes past the end of the buffer and reads back every address after wraparound |
+| `tb_gsr_filter`    | Every output, bit for bit, against noisy test vectors from the Python model |
+| `tb_gsr_features`  | Calibration baseline, a step response (SCR detected), slow drift (no SCR) and a second bump (count = 2) |
+| `tb_gsr_frame`     | Header, checksum, sequence number, every field and `new_sample`, including a sample that arrives on the same cycle a frame is latched |
+| `tb_final_project` | End to end, from an ADS1118 model through `final_project` to an STM32 SPI master model at 1.25 MHz |
+
+: Table 2: FPGA testbenches
+
+The end-to-end testbench checked 692 frames and 220 samples with no errors. It checks every frame's header, checksum and sequence number, and checks every new sample against the filter model bit for bit. It also confirms that the baseline is set during calibration and that the test SCR is counted exactly once.
+
+Figure 4 shows the build results from Jacquard FPGA Studio. The design uses 14.6% of the UP5K's logic cells and 4 of its 30 block RAMs, which is exactly the 16 kbit needed for the 1024 × 16 sample buffer. It uses none of the DSP blocks. The 12 MHz clock meets timing with a maximum frequency of 37.72 MHz, about three times the required rate.
+
+![Figure 4: FPGA resource use and timing for final_project (Jacquard FPGA Studio)](images/fpga_resources.png)
+
+# MCU Design
+
+The MCU is the system controller: it reads the PPG sensor, collects the processed GSR data from the FPGA, combines both into a response score, and updates the display. Every 10 ms, a timer (TIM2) starts one pass that does five things in order: check the buttons and session, update the score, redraw the TFT, read the PPG sensor, and read the FPGA.
+
+### Session Control (`SESSION.c`, `main.c`)
+
+The Start and Reset buttons run the test. Start begins a 30 s calibration, then 2 min of questioning split into six 20 s questions, then a results screen. Reset returns to idle at any time. Each button must read the same level for three passes (30 ms) before a press counts, so a single press is never read twice.
+
+### Heart-Rate Sensing (`MAX30102.c`, `STM32L432KC_I2C.c`, `PPG_PROC.c`)
+
+The MCU reads the MAX30102's infrared (IR) channel over I²C at 100 Hz. Each sample goes through five steps:
+
+1. The first reading is subtracted from every later one, leaving only the pulse. The signal is then flipped, because the raw IR value dips at each beat and the flipped signal peaks there instead.
+2. A second-order Butterworth band-pass filter (0.5–4 Hz) removes slow drift from breathing and hand movement (below 0.5 Hz) and fast noise (above 4 Hz). The range covers heart rates from 30 to 240 bpm.
+3. The MCU tracks a decaying envelope of the recent peak height, which falls by 0.5% per sample (about a 2 s time constant). A beat starts when the signal rises above 35% of the envelope, so detection adjusts to both strong and weak pulses. The highest point before the signal falls back below the threshold is the beat.
+4. After each beat, the MCU ignores new peaks for at least 300 ms (or half the recent beat interval, whichever is longer), which skips the small second bump in each pulse (the dicrotic notch). The time between beats (the inter-beat interval, or IBI) is kept only if it is between 300 and 2000 ms and within 0.7–1.3× the recent median. Three rejections in a row clear the history so that a real change in heart rate is picked up.
+5. Heart rate is 60000 divided by the median of the last 5 IBIs, which keeps one bad beat from skewing it. Heart-rate variability (RMSSD) is the typical change between consecutive IBIs over the last 8.
+
+If the IR reading drops below 50,000, no finger is on the sensor and processing resets. The first 2 s after a finger is placed are skipped while the filter settles.
+
+### FPGA Communication (`FPGA_FRAME.c`, `STM32L432KC_SPI.c`)
+
+Every 10 ms, the MCU, as SPI master, reads the 16-byte frame in Table 1 from the FPGA. The frame holds the raw, filtered and baseline GSR values, the change from baseline, and the number and amplitude of SCRs. The MCU checks three things in each frame:
+
+- the first byte must be 0xA5
+- a XOR checksum in the last byte must match, which catches corrupted bits
+- a sequence number must go up by one from the previous frame, which catches lost frames
+
+The FPGA produces only 32 new samples per second, but the MCU reads 100 frames per second, so the `new_sample` flag marks which frames carry fresh data. The MCU also drives the `mcu_cal` line, which it raises 13 s into calibration to tell the FPGA when to record its baseline.
+
+### Baselines and Response Score (`SCORE.c`)
+
+During the 30 s calibration, the MCU records the person's resting heart rate, heart-rate variability and GSR noise level. Everything during questioning is measured against these.
+
+During questioning, the MCU combines four signals into a live 0–100 score (Table 3). Each signal is first converted into a part from 0 to 1 that grows in proportion to how far the signal has moved from the person's resting baseline: 0 means no change, and 1 means a strong reaction. The amount of change that counts as a strong reaction is that signal's full scale. A change beyond full scale still counts as 1, so one extreme reaction can't drown out the other signals.
+
+| Component                  | Weight | Full scale                          |
+|----------------------------|--------|-------------------------------------|
+| GSR delta above baseline   | 0.35   | 5 resting standard deviations (SDs) |
+| SCR events (decaying)      | 0.30   | Per-event amplitude                 |
+| Heart rate above baseline  | 0.25   | 4 SDs (min SD 3 bpm)                |
+| RMSSD drop (HRV)           | 0.10   | 50% below baseline                  |
+
+: Table 3: Response score components
+
+### Per-Question Results (`SESSION.c`)
+
+For each question, the MCU measures how much the GSR changed 1–10 s after the question was asked. At the end, it names the question with the biggest reaction, or reports "too close" if no question clearly stands out.
+
+### Display (`ILI9488.c`, `SCREEN.c`, `PLOT.c`)
+
+The TFT shows live PPG and GSR waveforms, heart rate, GSR change, the score, the current question and a countdown. At the end of a session, it switches to a summary screen. Redrawing the whole screen takes about 370 ms, far longer than one 10 ms pass, so the MCU redraws only what changed:
+
+- **Sweeping plots:** each new sample draws one column at a cursor that moves left to right and wraps around, like a heart monitor. A few blank columns are kept ahead of the cursor so the newest point is easy to see.
+- **One number per pass:** heart rate, GSR change, SCR count, the status bar and the score are each redrawn on their own pass, 20 passes apart out of every 100. They are never redrawn in the same pass, which keeps each pass's drawing time short.
+
+### Debug Output (`UART_PRINT.c`, `STM32L432KC_USART.c`)
+
+All sensor data, beats, scores and link-error counts stream over UART to a laptop for live plotting and logging. Each line starts with a prefix that identifies its contents (Table 4). [Here](https://drive.google.com/file/d/1gtHpvXgG_S0-48MbqTF6rjTCQej4W9-p/view?usp=sharing) is a sample of the debug file.
+
+| Prefix | Meaning |
+|--------|---------|
+| P      | Each raw PPG sample (red, IR), 100 per second |
+| B      | Each detected beat: peak index, IBI, heart rate, RMSSD (IBI = 0 if the beat was rejected) |
+| G      | Each new GSR sample from the FPGA: sequence, raw, filtered, baseline, delta, status, SCR count, SCR amplitude |
+| S      | Score, heart rate, GSR delta, SCR count and the four score parts, once per second during questioning |
+| \#     | Session events, calibration baselines, final results, and link-error counts (once per second) |
+
+: Table 4: UART debug line prefixes
+
+### Verification
+
+We tested the MCU code on a computer before running it on the board. `test_session.c` runs the session, score and per-question code through a simulated session, and all 27 of its checks pass, including button debouncing, the per-question "too close" rule and SCR counting in the score. `test_ppg_proc.c` runs `PPG_PROC.c` on IR data and prints each beat in the same format as the UART B lines, so its output can be compared with the Python model (`ppg_model.py`). On the board, the link-error counts in the UART stream track header, checksum and sequence errors once per second, and `tft_compare.py` displays the UART data next to the TFT to confirm that the displayed values match.
+
+# New Hardware
+
+Four parts are new to the course: two sensors, an external ADC, and a large SPI display. On the MCU side, I²C is the new peripheral; on the FPGA side, embedded block RAM is the new IP.
+
+**MAX30102 PPG sensor.** An optical pulse sensor with red and IR LEDs, a photodiode, and an 18-bit ADC with a 32-sample FIFO, read over I²C. Blood volume changes with each heartbeat and changes how much IR light reaches the photodiode. We confirmed the bus by reading PART_ID = 0x15, then set 100 samples/s, a 4096 nA range, and about 7 mA LED current.
+
+**GSR sensor.** Two finger electrodes pass a small current through the skin; sweat gland activity raises conductance, which the module's circuit turns into a slowly varying voltage.
+
+**ADS1118 ADC.** A 16-bit delta-sigma ADC with a programmable gain amplifier and an SPI interface. We use single-shot mode on AIN0 at ±2.048 V full scale (62.5 µV per code), which resolves far smaller conductance changes than the STM32's 12-bit ADC.
+
+**ILI9488 3.5-inch TFT.** A 480×320 display driven over 4-wire SPI with 3 bytes per pixel. Because a full-screen redraw takes about 370 ms at 10 MHz (480 × 320 × 24 bits), the screen uses sweeping plots and partial updates instead.

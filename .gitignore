@@ -1,0 +1,6 @@
+.quarto/
+/.quarto/
+/_site/
+.DS_Store
+/site_libs/
+**/*.quarto_ipynb
