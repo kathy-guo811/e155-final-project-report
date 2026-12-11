@@ -34,13 +34,13 @@ All C and SystemVerilog source code for the project is in this [GitHub repositor
 
 ### Hardware References
 
-* MCU - STM32L432KC [[Datasheet DS11451](https://www.st.com/en/microcontrollers-microprocessors/stm32l432kc.html), [Reference Manual RM0394](https://www.st.com/en/microcontrollers-microprocessors/stm32l432kc.html)]
-* FPGA - iCE40 UltraPlus [[Family Data Sheet FPGA-DS-02008](https://www.latticesemi.com/Products/FPGAandCPLD/iCE40UltraPlus), [Memory Usage Guide FPGA-TN-02002 and Technology Library FPGA-TN-02026](https://www.latticesemi.com/Products/FPGAandCPLD/iCE40UltraPlus)]
+* MCU - STM32L432KC [[Datasheet DS11451](https://hmc-e155.github.io/assets/doc/ds11451-stm32l432kc.pdf)]
+* FPGA - iCE40 UltraPlus [[Family Data Sheet FPGA-DS-02008](https://hmc-e155.github.io/assets/doc/FPGA-DS-02008-2-0-iCE40-UltraPlus-Family-Data-Sheet.pdf)
 * UPduino v3.x [[Schematic and Documentation](https://github.com/tinyvision-ai-inc/UPduino-v3.0)]
 * PPG Sensor - MAX30102 [[Datasheet](https://www.analog.com/media/en/technical-documentation/data-sheets/max30102.pdf)]
 * GSR Sensor - ODAX-EDA-MB1 [[Datasheet](https://www.odaxtechnologies.com/datasheets/ODAX-EDA-MB1-R1.pdf)]
 * ADC - ADS1118 [[Datasheet SBAS457F](https://www.ti.com/lit/gpn/ADS1118)]
-* TFT Display - ILI9488 [[Specification](https://crystalfontz.com/controllers/Ilitek/ILI9488/)]
+* TFT Display - ILI9488 [[Specification](https://www.hpinfotech.ro/ILI9488.pdf)]
 
 ### Other Reference
 * SciPy, "scipy.signal.butter," SciPy documentation. [https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.butter.html](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.butter.html)
