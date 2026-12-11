@@ -100,27 +100,24 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./design.html"> 
-<span class="menu-text">Design</span></a>
+    <a class="nav-link active" href="./documentation.html" aria-current="page"> 
+<span class="menu-text">Documentation</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./fpga.html"> 
+<span class="menu-text">FPGA</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./mcu.html"> 
+<span class="menu-text">MCU</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./results.html"> 
 <span class="menu-text">Results</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link active" href="./documentation.html" aria-current="page"> 
-<span class="menu-text">Documentation</span></a>
-  </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./team.html"> 
+    <a class="nav-link" href="./about.html"> 
 <span class="menu-text">Team</span></a>
-  </li>  
-</ul>
-            <ul class="navbar-nav navbar-nav-scroll ms-auto">
-  <li class="nav-item compact">
-    <a class="nav-link" href="https://github.com/kathy-guo811/e155-final-project"> <i class="bi bi-github" role="img">
-</i> 
-<span class="menu-text"></span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -138,9 +135,20 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#source-code" id="toc-source-code" class="nav-link active" data-scroll-target="#source-code">Source Code</a></li>
+  <li><a href="#schematics" id="toc-schematics" class="nav-link active" data-scroll-target="#schematics">Schematics</a></li>
+  <li><a href="#new-hardware" id="toc-new-hardware" class="nav-link" data-scroll-target="#new-hardware">New Hardware</a>
+  <ul class="collapse">
+  <li><a href="#max30102-ppg-sensor" id="toc-max30102-ppg-sensor" class="nav-link" data-scroll-target="#max30102-ppg-sensor">MAX30102 PPG Sensor</a></li>
+  <li><a href="#gsr-sensor" id="toc-gsr-sensor" class="nav-link" data-scroll-target="#gsr-sensor">GSR Sensor</a></li>
+  <li><a href="#ads1118-adc" id="toc-ads1118-adc" class="nav-link" data-scroll-target="#ads1118-adc">ADS1118 ADC</a></li>
+  <li><a href="#ili9488-3.5-inch-tft" id="toc-ili9488-3.5-inch-tft" class="nav-link" data-scroll-target="#ili9488-3.5-inch-tft">ILI9488 3.5-inch TFT</a></li>
+  </ul></li>
+  <li><a href="#information-and-references" id="toc-information-and-references" class="nav-link" data-scroll-target="#information-and-references">Information and References</a>
+  <ul class="collapse">
+  <li><a href="#hardware-references" id="toc-hardware-references" class="nav-link" data-scroll-target="#hardware-references">Hardware References</a></li>
+  <li><a href="#other-reference" id="toc-other-reference" class="nav-link" data-scroll-target="#other-reference">Other Reference</a></li>
+  </ul></li>
   <li><a href="#bill-of-materials" id="toc-bill-of-materials" class="nav-link" data-scroll-target="#bill-of-materials">Bill of Materials</a></li>
-  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 </nav>
     </div>
@@ -166,75 +174,109 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="source-code" class="level1">
-<h1>Source Code</h1>
-<p>All C and SystemVerilog source is in <a href="https://github.com/kathy-guo811/e155-final-project">this GitHub repository</a>.</p>
+<section id="schematics" class="level2">
+<h2 class="anchored" data-anchor-id="schematics">Schematics</h2>
+<p>The system runs from USB power through the Nucleo-32 and UPduino, and the MCU talks to three devices on three separate buses, so no bus is shared. The schematic of the physical system is shown below:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/schematic.png" class="img-fluid figure-img"></p>
+<figcaption>Schematic of the physical system</figcaption>
+</figure>
+</div>
 </section>
-<section id="bill-of-materials" class="level1">
-<h1>Bill of Materials</h1>
+<section id="new-hardware" class="level2">
+<h2 class="anchored" data-anchor-id="new-hardware">New Hardware</h2>
+<p>Four parts are new to the course: two sensors, an external ADC, and a large SPI display. On the MCU side, I²C is the new peripheral; on the FPGA side, embedded block RAM is the new IP.</p>
+<section id="max30102-ppg-sensor" class="level3">
+<h3 class="anchored" data-anchor-id="max30102-ppg-sensor">MAX30102 PPG Sensor</h3>
+<p>An optical pulse sensor with red and IR LEDs, a photodiode, and an 18-bit ADC with a 32-sample FIFO, read over I²C. Blood volume changes with each heartbeat and changes how much IR light reaches the photodiode. We confirmed the bus by reading PART_ID = 0x15, then set 100 samples/s, a 4096 nA range, and about 7 mA LED current.</p>
+</section>
+<section id="gsr-sensor" class="level3">
+<h3 class="anchored" data-anchor-id="gsr-sensor">GSR Sensor</h3>
+<p>Two finger electrodes pass a small current through the skin; sweat gland activity raises conductance, which the module’s circuit turns into a slowly varying voltage.</p>
+</section>
+<section id="ads1118-adc" class="level3">
+<h3 class="anchored" data-anchor-id="ads1118-adc">ADS1118 ADC</h3>
+<p>A 16-bit delta-sigma ADC with a programmable gain amplifier and an SPI interface. We use single-shot mode on AIN0 at ±2.048 V full scale (62.5 µV per code), which resolves far smaller conductance changes than the STM32’s 12-bit ADC.</p>
+</section>
+<section id="ili9488-3.5-inch-tft" class="level3">
+<h3 class="anchored" data-anchor-id="ili9488-3.5-inch-tft">ILI9488 3.5-inch TFT</h3>
+<p>A 480×320 display driven over 4-wire SPI with 3 bytes per pixel. Because a full-screen redraw takes about 370 ms at 10 MHz (480 × 320 × 24 bits), the screen uses sweeping plots and partial updates instead.</p>
+</section>
+</section>
+<section id="information-and-references" class="level2">
+<h2 class="anchored" data-anchor-id="information-and-references">Information and References</h2>
+<p>Details on the hardware designs of the <a href="./mcu.html">MCU</a> and the <a href="./fpga.html">FPGA</a> can be found in their respective pages.</p>
+<p>All C and SystemVerilog source code for the project is in this <a href="https://github.com/kathy-guo811/e155-final-project">GitHub repository</a>.</p>
+<section id="hardware-references" class="level3">
+<h3 class="anchored" data-anchor-id="hardware-references">Hardware References</h3>
+<ul>
+<li>MCU - STM32L432KC [<a href="https://www.st.com/en/microcontrollers-microprocessors/stm32l432kc.html">Datasheet DS11451</a>, <a href="https://www.st.com/en/microcontrollers-microprocessors/stm32l432kc.html">Reference Manual RM0394</a>]</li>
+<li>FPGA - iCE40 UltraPlus [<a href="https://www.latticesemi.com/Products/FPGAandCPLD/iCE40UltraPlus">Family Data Sheet FPGA-DS-02008</a>, <a href="https://www.latticesemi.com/Products/FPGAandCPLD/iCE40UltraPlus">Memory Usage Guide FPGA-TN-02002 and Technology Library FPGA-TN-02026</a>]</li>
+<li>UPduino v3.x [<a href="https://github.com/tinyvision-ai-inc/UPduino-v3.0">Schematic and Documentation</a>]</li>
+<li>PPG Sensor - MAX30102 [<a href="https://www.analog.com/media/en/technical-documentation/data-sheets/max30102.pdf">Datasheet</a>]</li>
+<li>GSR Sensor - ODAX-EDA-MB1 [<a href="https://www.odaxtechnologies.com/datasheets/ODAX-EDA-MB1-R1.pdf">Datasheet</a>]</li>
+<li>ADC - ADS1118 [<a href="https://www.ti.com/lit/gpn/ADS1118">Datasheet SBAS457F</a>]</li>
+<li>TFT Display - ILI9488 [<a href="https://crystalfontz.com/controllers/Ilitek/ILI9488/">Specification</a>]</li>
+</ul>
+</section>
+<section id="other-reference" class="level3">
+<h3 class="anchored" data-anchor-id="other-reference">Other Reference</h3>
+<ul>
+<li>SciPy, “scipy.signal.butter,” SciPy documentation. <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.butter.html">https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.butter.html</a></li>
+</ul>
+</section>
+</section>
+<section id="bill-of-materials" class="level2">
+<h2 class="anchored" data-anchor-id="bill-of-materials">Bill of Materials</h2>
 <table class="caption-top table">
 <thead>
 <tr class="header">
-<th>Item</th>
-<th>Link</th>
-<th>Vendor</th>
-<th>Datasheet</th>
-<th>Price</th>
+<th style="text-align: center;">Item</th>
+<th style="text-align: center;">Link</th>
+<th style="text-align: center;">Vendor</th>
+<th style="text-align: center;">Datasheet</th>
+<th style="text-align: center;">Price</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>2pcs MAX30102 Heart Rate Sensor Module</td>
-<td><a href="https://www.amazon.com/dp/B09LQDW27N">PPG Sensor</a></td>
-<td>Amazon</td>
-<td><a href="https://www.analog.com/media/en/technical-documentation/data-sheets/max30102.pdf">PPG Sensor</a></td>
-<td>$6.99</td>
+<td style="text-align: center;">2pcs MAX30102 Heart Rate Sensor Module</td>
+<td style="text-align: center;"><a href="https://www.amazon.com/dp/B09LQDW27N">PPG Sensor</a></td>
+<td style="text-align: center;">Amazon</td>
+<td style="text-align: center;"><a href="https://www.analog.com/media/en/technical-documentation/data-sheets/max30102.pdf">PPG Sensor</a></td>
+<td style="text-align: center;">$6.99</td>
 </tr>
 <tr class="even">
-<td>EDA/GSR Sensor Kit 3V-5V</td>
-<td><a href="https://www.amazon.com/dp/B0H22MSSZ8">GSR Sensor</a></td>
-<td>Amazon</td>
-<td><a href="https://www.odaxtechnologies.com/datasheets/ODAX-EDA-MB1-R1.pdf">GSR Sensor</a></td>
-<td>$23.95</td>
+<td style="text-align: center;">EDA/GSR Sensor Kit 3V-5V</td>
+<td style="text-align: center;"><a href="https://www.amazon.com/dp/B0H22MSSZ8">GSR Sensor</a></td>
+<td style="text-align: center;">Amazon</td>
+<td style="text-align: center;"><a href="https://www.odaxtechnologies.com/datasheets/ODAX-EDA-MB1-R1.pdf">GSR Sensor</a></td>
+<td style="text-align: center;">$23.95</td>
 </tr>
 <tr class="odd">
-<td>3.5-inch TFT LCD Touch Screen Shield Display</td>
-<td><a href="https://www.amazon.com/dp/B0FJ1XM5SM">Display</a></td>
-<td>Amazon</td>
-<td><a href="https://www.hpinfotech.ro/ILI9488.pdf">Display</a></td>
-<td>$16.88</td>
+<td style="text-align: center;">3.5-inch TFT LCD Touch Screen Shield Display</td>
+<td style="text-align: center;"><a href="https://www.amazon.com/dp/B0FJ1XM5SM">Display</a></td>
+<td style="text-align: center;">Amazon</td>
+<td style="text-align: center;"><a href="https://www.hpinfotech.ro/ILI9488.pdf">Display</a></td>
+<td style="text-align: center;">$16.88</td>
 </tr>
 <tr class="even">
-<td>ADS1118 16-bit SPI ADC Module</td>
-<td><a href="https://www.amazon.com/dp/B01CG5US26">ADC</a></td>
-<td>Stockroom</td>
-<td><a href="https://www.ti.com/lit/ds/symlink/ads1118.pdf">ADC</a></td>
-<td>$0.00</td>
+<td style="text-align: center;">ADS1118 16-bit SPI ADC Module</td>
+<td style="text-align: center;"><a href="https://www.amazon.com/dp/B01CG5US26">ADC</a></td>
+<td style="text-align: center;">Stockroom</td>
+<td style="text-align: center;"><a href="https://www.ti.com/lit/ds/symlink/ads1118.pdf">ADC</a></td>
+<td style="text-align: center;">$0.00</td>
 </tr>
 <tr class="odd">
-<td><strong>Total Cost</strong></td>
-<td></td>
-<td></td>
-<td></td>
-<td><strong>$47.82</strong></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">Total Cost</td>
+<td style="text-align: center;">$47.82</td>
 </tr>
 </tbody>
 </table>
-</section>
-<section id="references" class="level1">
-<h1>References</h1>
-<ol type="1">
-<li>Analog Devices (Maxim Integrated), “MAX30102: High-Sensitivity Pulse Oximeter and Heart-Rate Sensor for Wearable Health,” datasheet, Rev.&nbsp;1, Oct.&nbsp;2018. <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/max30102.pdf" class="uri">https://www.analog.com/media/en/technical-documentation/data-sheets/max30102.pdf</a></li>
-<li>Texas Instruments, “ADS1118 Ultrasmall, Low-Power, SPI-Compatible, 16-Bit Analog-to-Digital Converter with Internal Reference and Temperature Sensor,” datasheet SBAS457F, Sep.&nbsp;2019. <a href="https://www.ti.com/lit/gpn/ADS1118" class="uri">https://www.ti.com/lit/gpn/ADS1118</a></li>
-<li>Ilitek, “ILI9488 a-Si TFT LCD Single Chip Driver, 320(RGB) x 480 Resolution, 16.7M-color with Internal GRAM,” specification V1.00, Nov.&nbsp;2012. <a href="https://crystalfontz.com/controllers/Ilitek/ILI9488/" class="uri">https://crystalfontz.com/controllers/Ilitek/ILI9488/</a></li>
-<li>STMicroelectronics, “STM32L432KB STM32L432KC: Ultra-low-power Arm Cortex-M4 32-bit MCU+FPU,” datasheet DS11451. <a href="https://www.st.com/en/microcontrollers-microprocessors/stm32l432kc.html" class="uri">https://www.st.com/en/microcontrollers-microprocessors/stm32l432kc.html</a></li>
-<li>STMicroelectronics, “RM0394 Reference Manual: STM32L41xxx/42xxx/43xxx/44xxx/45xxx/46xxx Advanced Arm-based 32-bit MCUs.” <a href="https://www.st.com/en/microcontrollers-microprocessors/stm32l432kc.html" class="uri">https://www.st.com/en/microcontrollers-microprocessors/stm32l432kc.html</a> (Documentation tab)</li>
-<li>Lattice Semiconductor, “iCE40 UltraPlus Family Data Sheet,” FPGA-DS-02008. <a href="https://www.latticesemi.com/Products/FPGAandCPLD/iCE40UltraPlus" class="uri">https://www.latticesemi.com/Products/FPGAandCPLD/iCE40UltraPlus</a></li>
-<li>Lattice Semiconductor, “Memory Usage Guide for iCE40 Devices,” FPGA-TN-02002, and “iCE40 Technology Library,” FPGA-TN-02026. <a href="https://www.latticesemi.com/Products/FPGAandCPLD/iCE40UltraPlus" class="uri">https://www.latticesemi.com/Products/FPGAandCPLD/iCE40UltraPlus</a></li>
-<li>tinyVision.ai, “UPduino v3.x,” schematic and documentation. <a href="https://github.com/tinyvision-ai-inc/UPduino-v3.0" class="uri">https://github.com/tinyvision-ai-inc/UPduino-v3.0</a></li>
-<li>ODAX Technologies, “ODAX-EDA-MB1 EDA/GSR Sensor Module,” datasheet, Rev.&nbsp;1. <a href="https://www.odaxtechnologies.com/datasheets/ODAX-EDA-MB1-R1.pdf" class="uri">https://www.odaxtechnologies.com/datasheets/ODAX-EDA-MB1-R1.pdf</a></li>
-<li>SciPy, “scipy.signal.butter,” SciPy documentation. <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.butter.html" class="uri">https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.butter.html</a></li>
-</ol>
 
 
 </section>
@@ -313,7 +355,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp("https:\/\/kathy-guo811\.github\.io\/e155-final-project-site\/");
+        var filterRegex = new RegExp("https:\/\/kathy-guo811\.github\.io\/e155-final-project-report\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
@@ -641,19 +683,6 @@ ul.task-list li input[type="checkbox"] {
   });
   </script>
 </div> <!-- /content -->
-<footer class="footer">
-  <div class="nav-footer">
-    <div class="nav-footer-left">
-      &nbsp;
-    </div>   
-    <div class="nav-footer-center">
-<p>E155 Microprocessor-Based Systems · Harvey Mudd College · Fall 2026</p>
-</div>
-    <div class="nav-footer-right">
-      &nbsp;
-    </div>
-  </div>
-</footer>
 
 
 

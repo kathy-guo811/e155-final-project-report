@@ -100,27 +100,24 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./design.html"> 
-<span class="menu-text">Design</span></a>
+    <a class="nav-link" href="./documentation.html"> 
+<span class="menu-text">Documentation</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./fpga.html"> 
+<span class="menu-text">FPGA</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./mcu.html"> 
+<span class="menu-text">MCU</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link active" href="./results.html" aria-current="page"> 
 <span class="menu-text">Results</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./documentation.html"> 
-<span class="menu-text">Documentation</span></a>
-  </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./team.html"> 
+    <a class="nav-link" href="./about.html"> 
 <span class="menu-text">Team</span></a>
-  </li>  
-</ul>
-            <ul class="navbar-nav navbar-nav-scroll ms-auto">
-  <li class="nav-item compact">
-    <a class="nav-link" href="https://github.com/kathy-guo811/e155-final-project"> <i class="bi bi-github" role="img">
-</i> 
-<span class="menu-text"></span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -138,15 +135,13 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#summary" id="toc-summary" class="nav-link active" data-scroll-target="#summary">Summary</a></li>
-  <li><a href="#measured-waveforms" id="toc-measured-waveforms" class="nav-link" data-scroll-target="#measured-waveforms">Measured Waveforms</a>
+  <li><a href="#project-specifications-list" id="toc-project-specifications-list" class="nav-link active" data-scroll-target="#project-specifications-list">Project Specifications List</a>
   <ul class="collapse">
-  <li><a href="#sample-rates" id="toc-sample-rates" class="nav-link" data-scroll-target="#sample-rates">Sample Rates</a></li>
-  <li><a href="#heartbeat-detection" id="toc-heartbeat-detection" class="nav-link" data-scroll-target="#heartbeat-detection">Heartbeat Detection</a></li>
-  <li><a href="#display-refresh" id="toc-display-refresh" class="nav-link" data-scroll-target="#display-refresh">Display Refresh</a></li>
-  <li><a href="#mcufpga-spi-link" id="toc-mcufpga-spi-link" class="nav-link" data-scroll-target="#mcufpga-spi-link">MCU–FPGA SPI Link</a></li>
+  <li><a href="#sensing-and-processing" id="toc-sensing-and-processing" class="nav-link" data-scroll-target="#sensing-and-processing">Sensing and processing</a></li>
+  <li><a href="#display-and-session" id="toc-display-and-session" class="nav-link" data-scroll-target="#display-and-session">Display and session</a></li>
   </ul></li>
-  <li><a href="#full-test-session" id="toc-full-test-session" class="nav-link" data-scroll-target="#full-test-session">Full Test Session</a></li>
+  <li><a href="#specifications-result" id="toc-specifications-result" class="nav-link" data-scroll-target="#specifications-result">Specifications Result</a></li>
+  <li><a href="#testbenches" id="toc-testbenches" class="nav-link" data-scroll-target="#testbenches">Testbenches</a></li>
   </ul>
 </nav>
     </div>
@@ -172,213 +167,116 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="summary" class="level1">
-<h1>Summary</h1>
-<p>All 13 specs were met. The link ran 5 min with 0 checksum errors, and the displayed heart rate matched an Apple Watch.</p>
-<p>Two specs changed during the build: GSR sampling moved from 25 Hz to 32 Hz so the tick divides the 12 MHz clock evenly and fits the ADS1118’s 64 SPS conversion, and questioning grew from 1 min to 2 min (six 20 s slots) to allow a warm-up question.</p>
-<table class="caption-top table">
-<caption>Table 5: Specification results</caption>
-<colgroup>
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Specification</th>
-<th>Target</th>
-<th>Measured</th>
-<th>Met?</th>
-<th>How was it verified?</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>PPG and GSR acquired together</td>
-<td>Live data, no drops over 5 min</td>
-<td>30,300 frames, 0 errors</td>
-<td>Yes</td>
-<td>UART link stats</td>
-</tr>
-<tr class="even">
-<td>PPG sample rate</td>
-<td>100 Hz</td>
-<td>101 Hz (9.9 ms reads)</td>
-<td>Yes</td>
-<td>GPIO toggle on scope</td>
-</tr>
-<tr class="odd">
-<td>GSR sample rate</td>
-<td>32 Hz (was 25 Hz)</td>
-<td>32.1 Hz</td>
-<td>Yes, modified</td>
-<td>ADC CS on oscilloscope</td>
-</tr>
-<tr class="even">
-<td>Heartbeat detection and HR</td>
-<td>Matches known intervals</td>
-<td>94/94 beats; 59.9, 75.7, 100.9, 140.3 bpm</td>
-<td>Yes</td>
-<td>Synthetic PPG (<code>test_ppg_proc.c</code>), finger vs.&nbsp;Apple Watch</td>
-</tr>
-<tr class="odd">
-<td>FPGA filtering</td>
-<td>Bit-exact to model</td>
-<td>1024/1024 samples, 0 mismatches</td>
-<td>Yes</td>
-<td><code>tb_gsr_filter</code> vs.&nbsp;Python vectors</td>
-</tr>
-<tr class="even">
-<td>Baseline change detection</td>
-<td>Step and SCR flagged</td>
-<td>Delta 208, 1 SCR; 1 SCR end to end</td>
-<td>Yes</td>
-<td><code>tb_gsr_features</code>, <code>tb_final_project</code></td>
-</tr>
-<tr class="odd">
-<td>BRAM store and readback</td>
-<td>No addressing errors</td>
-<td>All addresses correct after wrap</td>
-<td>Yes</td>
-<td><code>tb_gsr_buffer</code> past wrap point</td>
-</tr>
-<tr class="even">
-<td>MCU–FPGA SPI</td>
-<td>0 header/checksum errors, 0 seq gaps</td>
-<td>0 errors over 5 min; frame every 10.1 ms</td>
-<td>Yes</td>
-<td>Oscilloscope + UART counters</td>
-</tr>
-<tr class="odd">
-<td>Both waveforms on TFT</td>
-<td>Plots + numbers match UART</td>
-<td>Plots and numbers match UART</td>
-<td>Yes</td>
-<td><code>tft_compare.py</code></td>
-</tr>
-<tr class="even">
-<td>Display refresh</td>
-<td>≥ 5 Hz</td>
-<td>99.1 Hz plots, ≤ 0.35 ms per draw</td>
-<td>Yes</td>
-<td>PA0 pulse width on scope</td>
-</tr>
-<tr class="odd">
-<td>30 s calibration</td>
-<td>Baseline stored and used</td>
-<td>30 s (3000 × 10 ms), baseline used</td>
-<td>Yes</td>
-<td>UART <code># BASELINE</code> line</td>
-</tr>
-<tr class="even">
-<td>Questioning period</td>
-<td>2 min (was 1 min), 6 slots</td>
-<td>2 min, 6 × 20 s slots</td>
-<td>Yes, modified</td>
-<td>UART session log</td>
-</tr>
-<tr class="odd">
-<td>5 min integrated run</td>
-<td>No errors or missed data</td>
-<td>303 s, 30,300 frames, 0 errors</td>
-<td>Yes</td>
-<td>UART link stats</td>
-</tr>
-</tbody>
-</table>
+<section id="project-specifications-list" class="level2">
+<h2 class="anchored" data-anchor-id="project-specifications-list">Project Specifications List</h2>
+<p>The original proposed specifications are listed here. Two specs changed during the build: GSR sampling moved from 25 Hz to 32 Hz so the tick divides the 12 MHz clock evenly and fits the ADS1118’s 64 SPS conversion, and questioning grew from 1 min to 2 min (six 20 s slots) to allow a warm-up question.</p>
+<section id="sensing-and-processing" class="level3">
+<h3 class="anchored" data-anchor-id="sensing-and-processing">Sensing and processing</h3>
+<ul>
+<li>Simultaneous data signal acquisition from the PPG and GSR sensors</li>
+<li>Acquire PPG signals at 100 Hz and GSR data at <del>25 Hz</del> 32 Hz</li>
+<li>Process PPG signals on the MCU to identify heartbeat events and calculate pulse rate</li>
+<li>Process GSR signals on the FPGA, including filtering and baseline-change detection</li>
+<li>Detect relative changes in GSR signal values compared to a stored baseline</li>
+<li>Exchange sensor data and processed features between the MCU and FPGA through SPI</li>
+<li>Store and retrieve recent GSR samples using FPGA embedded BRAM</li>
+</ul>
 </section>
-<section id="measured-waveforms" class="level1">
-<h1>Measured Waveforms</h1>
-<p>We captured the timing-critical signals on a Keysight DSOX1204G oscilloscope and plotted the synthetic PPG test in Python. Each capture below backs one or more rows of the table above.</p>
-<section id="sample-rates" class="level3">
-<h3 class="anchored" data-anchor-id="sample-rates">Sample Rates</h3>
+<section id="display-and-session" class="level3">
+<h3 class="anchored" data-anchor-id="display-and-session">Display and session</h3>
+<ul>
+<li>Display PPG and GSR waveforms simultaneously on the TFT</li>
+<li>Refresh waveform plots at a minimum of 5 Hz</li>
+<li>Complete a 30-second baseline calibration test</li>
+<li>Record responses over a <del>1-minute</del> 2-minute questioning period</li>
+<li>Demonstrate reliable operation of the integrated system during a continuous 5-minute session</li>
+</ul>
+</section>
+</section>
+<section id="specifications-result" class="level2">
+<h2 class="anchored" data-anchor-id="specifications-result">Specifications Result</h2>
+<p>All 13 specs were met. The link ran 5 min with 0 checksum errors, and the displayed heart rate matched an Apple Watch. We captured the timing-critical signals on a Keysight DSOX1204G oscilloscope and plotted the synthetic PPG test in Python.</p>
+<ul>
+<li><p>Simultaneous data signal acquisition from the PPG and GSR sensors</p>
+<p>Both sensor paths run together in one 10 ms MCU loop. In a 303 s run with both sensors attached, all 30,300 FPGA frames arrived with 0 header errors, 0 checksum errors and 0 sequence gaps.</p></li>
+<li><p>Acquire PPG signals at 100 Hz and GSR data at 32 Hz</p>
 <p>Each pulse on the ADS1118 chip-select line is one GSR conversion started by <code>tick_gen</code>. The scope measures 32.107 Hz, matching the 12 MHz ÷ 375,000 design rate, so the GSR path samples at 32 Hz instead of the 25 Hz in our proposal.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="images/scope_gsr_cs.png" class="img-fluid figure-img"></p>
-<figcaption>Figure 5: ADS1118 chip select (CS_GSR), measured at 32.1 Hz</figcaption>
+<figcaption>ADS1118 chip select (CS_GSR), measured at 32.1 Hz</figcaption>
 </figure>
 </div>
 <p>Each burst on the MAX30102’s I²C clock line is one FIFO read by the MCU. The cursors place consecutive bursts 9.9 ms apart (101 Hz). Since the MCU drains the FIFO once per 10 ms loop, the PPG sensor is read at 100 Hz.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="images/scope_ppg_i2c.png" class="img-fluid figure-img"></p>
-<figcaption>Figure 6: MAX30102 I²C clock (SCL_PPG) showing read bursts every 9.9 ms</figcaption>
+<figcaption>MAX30102 I²C clock (SCL_PPG) showing read bursts every 9.9 ms</figcaption>
 </figure>
-</div>
-</section>
-<section id="heartbeat-detection" class="level3">
-<h3 class="anchored" data-anchor-id="heartbeat-detection">Heartbeat Detection</h3>
-<p>The synthetic PPG signal steps through 60, 75, 100 and 140 bpm with drift and noise added. The band-pass filter removes the drift, and all 94 beats were detected with none missed or extra. The heart rate settles to 59.9, 75.7, 100.9 and 140.3 bpm a few beats after each step, since it uses the median of the last 5 IBIs.</p>
+</div></li>
+<li><p>Process PPG signals on the MCU to identify heartbeat events and calculate pulse rate</p>
+<p>The synthetic PPG signal steps through 60, 75, 100 and 140 bpm with drift and noise added. The band-pass filter removes the drift, and all 94 beats were detected with none missed or extra. The heart rate settles to 59.9, 75.7, 100.9 and 140.3 bpm a few beats after each step, since it uses the median of the last 5 IBIs. On a real finger, the displayed heart rate matched an Apple Watch.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="images/synthetic_ppg.png" class="img-fluid figure-img"></p>
-<figcaption>Figure 7: Synthetic PPG test. Top: raw IR signal. Middle: filtered signal with detected beats (red) and true peaks. Bottom: calculated heart rate.</figcaption>
+<figcaption>Synthetic PPG test. Top: raw IR signal. Middle: filtered signal with detected beats (red) and true peaks. Bottom: calculated heart rate.</figcaption>
 </figure>
-</div>
-</section>
-<section id="display-refresh" class="level3">
-<h3 class="anchored" data-anchor-id="display-refresh">Display Refresh</h3>
-<p>PA0 is held high during every TFT draw. The plot-draw pulses repeat every 10.09 ms (99.1 Hz), one column per loop, and the longest pulse, a number redraw, is 0.35 ms. The display therefore updates far faster than the 5 Hz (200 ms) requirement and never overruns the 10 ms loop.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="images/scope_display_pa0.png" class="img-fluid figure-img"></p>
-<figcaption>Figure 8: Display timing GPIO (PA0), high during each TFT draw</figcaption>
-</figure>
-</div>
-</section>
-<section id="mcufpga-spi-link" class="level3">
-<h3 class="anchored" data-anchor-id="mcufpga-spi-link">MCU–FPGA SPI Link</h3>
-<div class="callout callout-style-simple callout-note no-icon callout-titled" title="Expand to see the SPI captures">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Expand to see the SPI captures
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
+</div></li>
+<li><p>Process GSR signals on the FPGA, including filtering and baseline-change detection</p>
+<p><code>tb_gsr_filter</code> fed 1024 noisy input samples into the filter and checked every output bit by bit against the Python model, with 0 mismatches.</p></li>
+<li><p>Detect relative changes in GSR signal values compared to a stored baseline</p>
+<p>In <code>tb_gsr_features</code>, a step gave a delta of 208 and exactly one SCR, and slow drift was ignored. <code>tb_final_project</code> detected exactly one SCR end to end.</p></li>
+<li><p>Exchange sensor data and processed features between the MCU and FPGA through SPI</p>
 <p>CS stays low for 126.26 µs per frame, which is 128 SCLK cycles at 1.25 MHz plus short gaps between the 16 bytes.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="images/scope_spi_frame.png" class="img-fluid figure-img"></p>
-<figcaption>Figure 9: One MCU–FPGA SPI frame (CS, SCLK, MISO)</figcaption>
+<figcaption>One MCU–FPGA SPI frame (CS, SCLK, MISO)</figcaption>
 </figure>
 </div>
 <p>Zoomed in on the first byte, MISO reads 1010 0101 on the rising SCLK edges, which is the 0xA5 header. The FPGA shifts each bit out on the falling edge so it is stable when the MCU samples it (SPI mode 0).</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="images/scope_spi_header.png" class="img-fluid figure-img"></p>
-<figcaption>Figure 10: First byte of an SPI frame, showing the 0xA5 header</figcaption>
+<figcaption>First byte of an SPI frame, showing the 0xA5 header</figcaption>
 </figure>
 </div>
 <p>The cursors measure 10.1 ms between frames (99 Hz), matching the MCU’s 10 ms loop. Together with the 0 header, checksum and sequence errors logged over UART, this confirms the link runs reliably at the design rate.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="images/scope_spi_period.png" class="img-fluid figure-img"></p>
-<figcaption>Figure 11: Consecutive SPI frames, 10.1 ms apart</figcaption>
+<figcaption>Consecutive SPI frames, 10.1 ms apart</figcaption>
 </figure>
-</div>
-</div>
-</div>
-</div>
-</section>
-</section>
-<section id="full-test-session" class="level1">
-<h1>Full Test Session</h1>
-<p>Figure 12 comes from a full test session logged over UART: 30 s of calibration followed by six 20 s questions.</p>
-<p>The first two beats are low while the band-pass filter settles, after which the heart rate stays near the resting baseline of 67.2 bpm. During questioning it mostly stays within about 8 bpm of rest, with the largest rise to 86 bpm in Q5. The score peaks at 36 in Q1, driven by the GSR jump, and again at 25 in Q5 with the heart-rate rise. Over the session the mean score was 17 and the mean heart rate was 70.2 bpm, 3 bpm above rest.</p>
+</div></li>
+<li><p>Store and retrieve recent GSR samples using FPGA embedded BRAM</p>
+<p><code>tb_gsr_buffer</code> wrote a known sequence past the buffer’s wrap point and read back every address. Every address held the expected value.</p></li>
+<li><p>Display PPG and GSR waveforms simultaneously on the TFT</p>
+<p>Both plots and the numbers on the screen match the values streamed over UART, checked with <code>tft_compare.py</code>.</p></li>
+<li><p>Refresh waveform plots at a minimum of 5 Hz</p>
+<p>PA0 is held high during every TFT draw. The plot-draw pulses repeat every 10.09 ms (99.1 Hz), one column per loop, and the longest pulse, a number redraw, is 0.35 ms. The display therefore updates far faster than the 5 Hz (200 ms) requirement and never overruns the 10 ms loop.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/scope_display_pa0.png" class="img-fluid figure-img"></p>
+<figcaption>Display timing GPIO (PA0), high during each TFT draw</figcaption>
+</figure>
+</div></li>
+<li><p>Complete a 30-second baseline calibration test</p>
+<p>Calibration lasts 3000 loops of 10 ms (30 s), and the <code># BASELINE</code> UART line shows the stored values that the score is measured against.</p></li>
+<li><p>Record responses over a 2-minute questioning period</p>
+<p>The session log shows 2 min of questioning split into six 20 s slots. The plot below comes from a full test session, with 30 s of calibration followed by six 20 s questions. The first two beats are low while the band-pass filter settles, after which the heart rate stays near the resting baseline of 67.2 bpm. During questioning it mostly stays within about 8 bpm of rest, with the largest rise to 86 bpm in Q5. The score peaks at 36 in Q1, driven by the GSR jump, and again at 25 in Q5 with the heart-rate rise. Over the session the mean score was 17 and the mean heart rate was 70.2 bpm, 3 bpm above rest.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="images/session_hr_score.png" class="img-fluid figure-img"></p>
-<figcaption>Figure 12: Heart rate (top) and response score (bottom) over one test session. The dashed line is the resting heart rate stored during calibration.</figcaption>
+<figcaption>Heart rate (top) and response score (bottom) over one test session. The dashed line is the resting heart rate stored during calibration.</figcaption>
 </figure>
-</div>
+</div></li>
+<li><p>Demonstrate reliable operation of the integrated system during a continuous 5-minute session</p>
+<p>The full system ran for 303 s with PPG and GSR acquisition, FPGA processing, MCU calculations and TFT updates all at once. Across 30,300 frames there were no header, checksum or sequence errors.</p></li>
+</ul>
+</section>
+<section id="testbenches" class="level2">
+<h2 class="anchored" data-anchor-id="testbenches">Testbenches</h2>
+<p>Before hardware implementation, each FPGA module was tested in simulation, and all six testbenches passed. The end-to-end testbench, <code>tb_final_project</code>, checked 692 frames and 220 samples with no errors. On the MCU side, <code>test_session.c</code> passed all 27 of its checks, and <code>test_ppg_proc.c</code> was compared against the Python model (<code>ppg_model.py</code>). See the <a href="./fpga.html">FPGA</a> and <a href="./mcu.html">MCU</a> pages for details.</p>
 
 
 </section>
@@ -457,7 +355,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp("https:\/\/kathy-guo811\.github\.io\/e155-final-project-site\/");
+        var filterRegex = new RegExp("https:\/\/kathy-guo811\.github\.io\/e155-final-project-report\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
@@ -785,19 +683,6 @@ ul.task-list li input[type="checkbox"] {
   });
   </script>
 </div> <!-- /content -->
-<footer class="footer">
-  <div class="nav-footer">
-    <div class="nav-footer-left">
-      &nbsp;
-    </div>   
-    <div class="nav-footer-center">
-<p>E155 Microprocessor-Based Systems · Harvey Mudd College · Fall 2026</p>
-</div>
-    <div class="nav-footer-right">
-      &nbsp;
-    </div>
-  </div>
-</footer>
 
 
 

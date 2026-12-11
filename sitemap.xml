@@ -1,23 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://kathy-guo811.github.io/e155-final-project-site/index.html</loc>
-    <lastmod>2026-12-11T19:48:39.133Z</lastmod>
+    <loc>https://kathy-guo811.github.io/e155-final-project-report/mcu.html</loc>
+    <lastmod>2026-12-11T19:59:31.787Z</lastmod>
   </url>
   <url>
-    <loc>https://kathy-guo811.github.io/e155-final-project-site/results.html</loc>
-    <lastmod>2026-12-11T19:48:39.134Z</lastmod>
+    <loc>https://kathy-guo811.github.io/e155-final-project-report/index.html</loc>
+    <lastmod>2026-12-11T19:59:31.785Z</lastmod>
   </url>
   <url>
-    <loc>https://kathy-guo811.github.io/e155-final-project-site/design.html</loc>
-    <lastmod>2026-12-11T19:48:39.114Z</lastmod>
+    <loc>https://kathy-guo811.github.io/e155-final-project-report/results.html</loc>
+    <lastmod>2026-12-11T19:59:31.784Z</lastmod>
   </url>
   <url>
-    <loc>https://kathy-guo811.github.io/e155-final-project-site/team.html</loc>
-    <lastmod>2026-12-11T19:48:39.134Z</lastmod>
+    <loc>https://kathy-guo811.github.io/e155-final-project-report/fpga.html</loc>
+    <lastmod>2026-12-11T19:59:31.784Z</lastmod>
   </url>
   <url>
-    <loc>https://kathy-guo811.github.io/e155-final-project-site/documentation.html</loc>
-    <lastmod>2026-12-11T19:48:39.115Z</lastmod>
+    <loc>https://kathy-guo811.github.io/e155-final-project-report/documentation.html</loc>
+    <lastmod>2026-12-11T19:59:31.785Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kathy-guo811.github.io/e155-final-project-report/about.html</loc>
+    <lastmod>2026-12-11T19:59:31.786Z</lastmod>
   </url>
 </urlset>

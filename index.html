@@ -100,27 +100,24 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./design.html"> 
-<span class="menu-text">Design</span></a>
+    <a class="nav-link" href="./documentation.html"> 
+<span class="menu-text">Documentation</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./fpga.html"> 
+<span class="menu-text">FPGA</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./mcu.html"> 
+<span class="menu-text">MCU</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./results.html"> 
 <span class="menu-text">Results</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./documentation.html"> 
-<span class="menu-text">Documentation</span></a>
-  </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./team.html"> 
+    <a class="nav-link" href="./about.html"> 
 <span class="menu-text">Team</span></a>
-  </li>  
-</ul>
-            <ul class="navbar-nav navbar-nav-scroll ms-auto">
-  <li class="nav-item compact">
-    <a class="nav-link" href="https://github.com/kathy-guo811/e155-final-project"> <i class="bi bi-github" role="img">
-</i> 
-<span class="menu-text"></span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -138,10 +135,10 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#abstract" id="toc-abstract" class="nav-link active" data-scroll-target="#abstract">Abstract</a></li>
-  <li><a href="#specification" id="toc-specification" class="nav-link" data-scroll-target="#specification">Specification</a></li>
-  <li><a href="#system-overview" id="toc-system-overview" class="nav-link" data-scroll-target="#system-overview">System Overview</a></li>
-  <li><a href="#the-device-in-use" id="toc-the-device-in-use" class="nav-link" data-scroll-target="#the-device-in-use">The Device in Use</a></li>
+  <li><a href="#project-abstract" id="toc-project-abstract" class="nav-link active" data-scroll-target="#project-abstract">Project Abstract</a></li>
+  <li><a href="#system-block-diagram" id="toc-system-block-diagram" class="nav-link" data-scroll-target="#system-block-diagram">System Block Diagram</a></li>
+  <li><a href="#polygraph-in-use" id="toc-polygraph-in-use" class="nav-link" data-scroll-target="#polygraph-in-use">Polygraph in Use</a></li>
+  <li><a href="#acknowledgements" id="toc-acknowledgements" class="nav-link" data-scroll-target="#acknowledgements">Acknowledgements</a></li>
   </ul>
 </nav>
     </div>
@@ -151,7 +148,6 @@ ul.task-list li input[type="checkbox"] {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Multisensor Polygraph</h1>
-<p class="subtitle lead">E155 Final Project · Ishita Raje and Kathy Guo</p>
 </div>
 
 
@@ -168,49 +164,24 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<div class="hero">
+<section id="project-abstract" class="level2">
+<h2 class="anchored" data-anchor-id="project-abstract">Project Abstract</h2>
+<p>In our E155 MicroPs project, we built a real-time, two-sensor polygraph that measures how far a person’s physiology moves from their own resting baseline while they answer questions. A MAX30102 photoplethysmography (PPG) sensor tracks heart rate and heart-rate variability, and a galvanic skin response (GSR) sensor tracks skin conductance. An UPduino v3.1 FPGA samples the GSR signal through an ADS1118 16-bit ADC at 32 Hz, stores it in block RAM, filters it, and detects skin conductance responses (SCRs) in hardware.</p>
+<p>Additionally, an STM32L432KC MCU reads the PPG sensor over I²C at 100 Hz, detects heartbeats, pulls a 16-byte GSR frame from the FPGA over SPI every 10 ms, and combines both signals into a 0–100 response score. The device draws all waveforms, heart rate, GSR change, and the live score on a 3.5-inch 480×320 ILI9488 TFT. A session starts with a 30-second calibration, then 2 minutes of questioning in six 20-second slots, and ends with a summary per question that names the question with the largest GSR response.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/polygraph_final.jpg" class="img-fluid figure-img" style="width:55.0%"></p>
+<p><img src="images/polygraph_final.jpg" class="img-fluid figure-img" style="width:60.0%"></p>
 <figcaption>The finished polygraph</figcaption>
 </figure>
 </div>
-</div>
-<section id="abstract" class="level1">
-<h1>Abstract</h1>
-<p>In our E155 MicroPs project, we built a real-time, two-sensor polygraph that measures how far a person’s physiology moves from their own resting baseline while they answer questions. A MAX30102 photoplethysmography (PPG) sensor tracks heart rate and heart-rate variability, and a galvanic skin response (GSR) sensor tracks skin conductance. An UPduino v3.1 FPGA samples the GSR signal through an ADS1118 16-bit ADC at 32 Hz, stores it in block RAM, filters it, and detects skin conductance responses (SCRs) in hardware. Additionally, an STM32L432KC MCU reads the PPG sensor over I²C at 100 Hz, detects heartbeats, pulls a 16-byte GSR frame from the FPGA over SPI every 10 ms, and combines both signals into a 0–100 response score. The device draws all waveforms, heart rate, GSR change, and the live score on a 3.5-inch 480×320 ILI9488 TFT. A session starts with a 30-second calibration, then 2 minutes of questioning in six 20-second slots, and ends with a summary per question that names the question with the largest GSR response.</p>
 </section>
-<section id="specification" class="level1">
-<h1>Specification</h1>
-<ol type="1">
-<li>Simultaneous data signal acquisition from the PPG and GSR sensors</li>
-<li>Acquire PPG signals at 100 Hz and GSR data at 25 Hz</li>
-<li>Process PPG signals on the MCU to identify heartbeat events and calculate pulse rate</li>
-<li>Process GSR signals on the FPGA, including filtering and baseline-change detection</li>
-<li>Detect relative changes in GSR signal values compared to a stored baseline</li>
-<li>Display PPG and GSR waveforms simultaneously on the TFT</li>
-<li>Refresh waveform plots at a minimum of 5 Hz</li>
-<li>Complete a 30-second baseline calibration test</li>
-<li>Record responses over a 1-minute questioning period</li>
-<li>Exchange sensor data and processed features between the MCU and FPGA through SPI</li>
-<li>Store and retrieve recent GSR samples using FPGA embedded BRAM</li>
-<li>Demonstrate reliable operation of the integrated system during a continuous 5-minute session</li>
-</ol>
-<p>See <a href="./results.html">Results</a> for how each one was verified.</p>
+<section id="system-block-diagram" class="level2">
+<h2 class="anchored" data-anchor-id="system-block-diagram">System Block Diagram</h2>
+<p><img src="images/system_block_diagram.png" class="img-fluid"></p>
+<p>The work is split by signal so the FPGA turns raw GSR into features, and the MCU handles the PPG sensor, which combines both signals and drives the TFT display. The GSR signal goes from the sensor to the ADS1118 ADC, then to the FPGA, then to the MCU. The PPG sensor connects straight to the MCU over I²C. Thirteen seconds into the 30 s calibration, once the electrodes have settled, the MCU raises <code>mcu_cal</code>, and the FPGA averages the GSR samples into its baseline while that line is high.</p>
 </section>
-<section id="system-overview" class="level1">
-<h1>System Overview</h1>
-<p>The work is split by signal so the FPGA turns raw GSR into features, and the MCU handles the PPG sensor, which combines both signals and drives the TFT display. Our overall system block diagram is shown below:</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="images/system_block_diagram.png" class="img-fluid figure-img"></p>
-<figcaption>Figure 1: System block diagram</figcaption>
-</figure>
-</div>
-<p>The GSR signal goes from the sensor to the ADS1118 ADC, then to the FPGA, then to the MCU. The PPG sensor connects straight to the MCU over I²C. Thirteen seconds into the 30 s calibration, once the electrodes have settled, the MCU raises <code>mcu_cal</code>, and the FPGA averages the GSR samples into its baseline while that line is high.</p>
-</section>
-<section id="the-device-in-use" class="level1">
-<h1>The Device in Use</h1>
+<section id="polygraph-in-use" class="level2">
+<h2 class="anchored" data-anchor-id="polygraph-in-use">Polygraph in Use</h2>
 <div class="quarto-layout-panel" data-layout-ncol="2">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
@@ -251,6 +222,10 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 </div>
+</section>
+<section id="acknowledgements" class="level2">
+<h2 class="anchored" data-anchor-id="acknowledgements">Acknowledgements</h2>
+<p>We would like to thank Prof.&nbsp;Spencer, Prof.&nbsp;Brake and all MicroPs grutors for their help and support throughout the project. We would also like to thank our first tester, <a href="https://www.linkedin.com/in/alielseblani/">Ali El Seblani</a>, for providing valuable feedback and improving our calibration and questioning flow by sitting through many early sessions.</p>
 
 
 </section>
@@ -329,7 +304,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp("https:\/\/kathy-guo811\.github\.io\/e155-final-project-site\/");
+        var filterRegex = new RegExp("https:\/\/kathy-guo811\.github\.io\/e155-final-project-report\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
@@ -657,19 +632,6 @@ ul.task-list li input[type="checkbox"] {
   });
   </script>
 </div> <!-- /content -->
-<footer class="footer">
-  <div class="nav-footer">
-    <div class="nav-footer-left">
-      &nbsp;
-    </div>   
-    <div class="nav-footer-center">
-<p>E155 Microprocessor-Based Systems · Harvey Mudd College · Fall 2026</p>
-</div>
-    <div class="nav-footer-right">
-      &nbsp;
-    </div>
-  </div>
-</footer>
 
 
 

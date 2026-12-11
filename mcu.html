@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Design – Multisensor Polygraph</title>
+<title>MCU Design – Multisensor Polygraph</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -74,35 +74,6 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
-  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
-
-<script type="text/javascript">
-const typesetMath = (el) => {
-  if (window.MathJax) {
-    // MathJax Typeset
-    window.MathJax.typeset([el]);
-  } else if (window.katex) {
-    // KaTeX Render
-    var mathElements = el.getElementsByClassName("math");
-    var macros = [];
-    for (var i = 0; i < mathElements.length; i++) {
-      var texText = mathElements[i].firstChild;
-      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
-        window.katex.render(texText.data, mathElements[i], {
-          displayMode: mathElements[i].classList.contains('display'),
-          throwOnError: false,
-          macros: macros,
-          fleqn: false
-        });
-      }
-    }
-  }
-}
-window.Quarto = {
-  typesetMath
-};
-</script>
 
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -129,27 +100,24 @@ window.Quarto = {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link active" href="./design.html" aria-current="page"> 
-<span class="menu-text">Design</span></a>
+    <a class="nav-link" href="./documentation.html"> 
+<span class="menu-text">Documentation</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./fpga.html"> 
+<span class="menu-text">FPGA</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./mcu.html" aria-current="page"> 
+<span class="menu-text">MCU</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./results.html"> 
 <span class="menu-text">Results</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./documentation.html"> 
-<span class="menu-text">Documentation</span></a>
-  </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./team.html"> 
+    <a class="nav-link" href="./about.html"> 
 <span class="menu-text">Team</span></a>
-  </li>  
-</ul>
-            <ul class="navbar-nav navbar-nav-scroll ms-auto">
-  <li class="nav-item compact">
-    <a class="nav-link" href="https://github.com/kathy-guo811/e155-final-project"> <i class="bi bi-github" role="img">
-</i> 
-<span class="menu-text"></span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -167,17 +135,7 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#schematics" id="toc-schematics" class="nav-link active" data-scroll-target="#schematics">Schematics</a></li>
-  <li><a href="#fpga-design" id="toc-fpga-design" class="nav-link" data-scroll-target="#fpga-design">FPGA Design</a>
-  <ul class="collapse">
-  <li><a href="#sampling-and-adc-interface" id="toc-sampling-and-adc-interface" class="nav-link" data-scroll-target="#sampling-and-adc-interface">Sampling and ADC Interface</a></li>
-  <li><a href="#sample-buffer-gsr_buffer.sv" id="toc-sample-buffer-gsr_buffer.sv" class="nav-link" data-scroll-target="#sample-buffer-gsr_buffer.sv">Sample Buffer (<code>gsr_buffer.sv</code>)</a></li>
-  <li><a href="#low-pass-filter-gsr_filter.sv" id="toc-low-pass-filter-gsr_filter.sv" class="nav-link" data-scroll-target="#low-pass-filter-gsr_filter.sv">Low-Pass Filter (<code>gsr_filter.sv</code>)</a></li>
-  <li><a href="#baseline-and-scr-detection-gsr_features.sv" id="toc-baseline-and-scr-detection-gsr_features.sv" class="nav-link" data-scroll-target="#baseline-and-scr-detection-gsr_features.sv">Baseline and SCR Detection (<code>gsr_features.sv</code>)</a></li>
-  <li><a href="#frame-builder-and-spi-slave-gsr_frame.sv-spi_slave_tx.sv" id="toc-frame-builder-and-spi-slave-gsr_frame.sv-spi_slave_tx.sv" class="nav-link" data-scroll-target="#frame-builder-and-spi-slave-gsr_frame.sv-spi_slave_tx.sv">Frame Builder and SPI Slave (<code>gsr_frame.sv</code>, <code>spi_slave_tx.sv</code>)</a></li>
-  <li><a href="#verification-and-resource-use" id="toc-verification-and-resource-use" class="nav-link" data-scroll-target="#verification-and-resource-use">Verification and Resource Use</a></li>
-  </ul></li>
-  <li><a href="#mcu-design" id="toc-mcu-design" class="nav-link" data-scroll-target="#mcu-design">MCU Design</a>
+  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a>
   <ul class="collapse">
   <li><a href="#session-control-session.c-main.c" id="toc-session-control-session.c-main.c" class="nav-link" data-scroll-target="#session-control-session.c-main.c">Session Control (<code>SESSION.c</code>, <code>main.c</code>)</a></li>
   <li><a href="#heart-rate-sensing-max30102.c-stm32l432kc_i2c.c-ppg_proc.c" id="toc-heart-rate-sensing-max30102.c-stm32l432kc_i2c.c-ppg_proc.c" class="nav-link" data-scroll-target="#heart-rate-sensing-max30102.c-stm32l432kc_i2c.c-ppg_proc.c">Heart-Rate Sensing (<code>MAX30102.c</code>, <code>STM32L432KC_I2C.c</code>, <code>PPG_PROC.c</code>)</a></li>
@@ -188,7 +146,6 @@ window.Quarto = {
   <li><a href="#debug-output-uart_print.c-stm32l432kc_usart.c" id="toc-debug-output-uart_print.c-stm32l432kc_usart.c" class="nav-link" data-scroll-target="#debug-output-uart_print.c-stm32l432kc_usart.c">Debug Output (<code>UART_PRINT.c</code>, <code>STM32L432KC_USART.c</code>)</a></li>
   <li><a href="#verification" id="toc-verification" class="nav-link" data-scroll-target="#verification">Verification</a></li>
   </ul></li>
-  <li><a href="#new-hardware" id="toc-new-hardware" class="nav-link" data-scroll-target="#new-hardware">New Hardware</a></li>
   </ul>
 </nav>
     </div>
@@ -197,7 +154,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Design</h1>
+<h1 class="title">MCU Design</h1>
 </div>
 
 
@@ -214,192 +171,8 @@ window.Quarto = {
 </header>
 
 
-<section id="schematics" class="level1">
-<h1>Schematics</h1>
-<p>The system runs from USB power through the Nucleo-32 and UPduino, and the MCU talks to three devices on three separate buses, so no bus is shared. Our schematic is shown below:</p>
-<div class="callout callout-style-simple callout-note no-icon callout-titled" title="Expand to see the schematic">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Expand to see the schematic
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="images/schematic.png" class="img-fluid figure-img"></p>
-<figcaption>Figure 2: Schematic</figcaption>
-</figure>
-</div>
-</div>
-</div>
-</div>
-</section>
-<section id="fpga-design" class="level1">
-<h1>FPGA Design</h1>
-<p>The FPGA handles the entire GSR path, from ADC sampling to skin conductance response (SCR) detection, and gives the MCU a finished data frame. It runs at 12 MHz from the FPGA’s internal high-frequency oscillator (48 MHz ÷ 4), with a 4-bit counter that holds the design in reset for the first 15 clock cycles after power-up. Figure 3 shows how the modules connect in the top-level module, <code>final_project</code>.</p>
-<div class="callout callout-style-simple callout-note no-icon callout-titled" title="Expand to see the FPGA block diagram">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Expand to see the FPGA block diagram
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-2" class="callout-2-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="images/fpga_block_diagram.png" class="img-fluid figure-img"></p>
-<figcaption>Figure 3: FPGA block diagram. Solid boxes are module instances; dashed boxes are logic written directly in the module.</figcaption>
-</figure>
-</div>
-</div>
-</div>
-</div>
-<section id="sampling-and-adc-interface" class="level3">
-<h3 class="anchored" data-anchor-id="sampling-and-adc-interface">Sampling and ADC Interface</h3>
-<p>A counter in <code>tick_gen</code> pulses every 375,000 clock cycles (12 MHz ÷ 375,000 = 32 Hz), which sets the GSR sample rate. On each pulse, <code>ads1118_spi</code> runs a four-state FSM (IDLE, CS_SETUP, SHIFT, CS_HOLD) that sends the configuration word 0xC56B to the ADS1118 at 1 MHz in SPI mode 1. This word sets the ADC to take one measurement per request, read the GSR voltage on AIN0 relative to ground, and use a ±2.048 V range, where each 16-bit code represents 62.5 µV.</p>
-<p>The data rate is set to 64 samples per second (SPS), so each conversion takes 1/64 s ≈ 15.6 ms. While the FPGA sends a new configuration word, the ADC sends back the result of the previous conversion. That conversion always finishes before the next tick 31.25 ms later, so the FPGA never has to check whether the data is ready. We chose this rate over a faster one because slower conversions average over a longer time and give a less noisy reading.</p>
-<p>The ADC’s output (MISO) passes through a two-flop synchronizer before it is used. Because each transfer returns the previous conversion, the first reading after power-up is always 0. The top-level module discards this sample so that the jump from 0 to the real GSR level is not detected as an SCR.</p>
-</section>
-<section id="sample-buffer-gsr_buffer.sv" class="level3">
-<h3 class="anchored" data-anchor-id="sample-buffer-gsr_buffer.sv">Sample Buffer (<code>gsr_buffer.sv</code>)</h3>
-<p><code>gsr_buffer</code> stores each raw sample in a 1024 × 16 circular buffer, which holds the last 32 s of data. It uses a registered read and no reset on the memory array, so synthesis maps it to the iCE40’s embedded block RAM (EBR) instead of logic cells. The write pointer wraps on its own, and the top-level module reads the newest sample at wptr − 1.</p>
-</section>
-<section id="low-pass-filter-gsr_filter.sv" class="level3">
-<h3 class="anchored" data-anchor-id="low-pass-filter-gsr_filter.sv">Low-Pass Filter (<code>gsr_filter.sv</code>)</h3>
-<p><code>gsr_filter</code> is a first-order IIR low-pass filter, <span class="math display">\[y[n] = y[n-1] + \frac{x[n] - y[n-1]}{2^K}\]</span> with K = 5. At 32 Hz, this gives a time constant of about 1 s, which removes fast noise and spikes but keeps the slower changes caused by skin conductance. Dividing by 2<sup>K</sup> is a single arithmetic shift. To keep changes smaller than 2<sup>K</sup> codes from rounding to zero, the filter stores y × 2<sup>K</sup> in its accumulator and uses only the upper bits as the output. The first sample loads the accumulator directly, so the output starts at the signal level instead of rising slowly from zero. To validate the design, we wrote a Python model of the filter (<code>gen_filter_vectors.py</code>) to generate test vectors, and the testbench confirmed that the hardware output matched the model bit by bit.</p>
-</section>
-<section id="baseline-and-scr-detection-gsr_features.sv" class="level3">
-<h3 class="anchored" data-anchor-id="baseline-and-scr-detection-gsr_features.sv">Baseline and SCR Detection (<code>gsr_features.sv</code>)</h3>
-<p>While the MCU holds <code>mcu_cal</code> high, <code>gsr_features</code> averages the filtered signal in blocks of 512 samples (a 9-bit shift) and keeps the most recent full block’s average as the baseline. Delta is the filtered value minus the baseline. A three-state FSM (IDLE, RISING, PEAK) detects SCRs in three steps:</p>
-<ol type="1">
-<li>A response starts when the filtered signal rises by more than 40 codes (2.5 mV) between samples.</li>
-<li>The FSM tracks the peak until the rise stops.</li>
-<li>It then records the amplitude (peak − onset) and increments an 8-bit count.</li>
-</ol>
-<p>The detector stays off during calibration, and its <code>scr_active</code> output drives the board’s active-low LED.</p>
-</section>
-<section id="frame-builder-and-spi-slave-gsr_frame.sv-spi_slave_tx.sv" class="level3">
-<h3 class="anchored" data-anchor-id="frame-builder-and-spi-slave-gsr_frame.sv-spi_slave_tx.sv">Frame Builder and SPI Slave (<code>gsr_frame.sv</code>, <code>spi_slave_tx.sv</code>)</h3>
-<p>Three clock cycles after each new sample, <code>gsr_frame</code> latches every value into the 16-byte frame in Table 1. This delay gives the buffer, filter and feature logic time to settle. <code>spi_slave_tx</code> latches the frame when the MCU pulls CS low and shifts it out MSB first on falling SCLK edges (SPI mode 0). Because the MCU’s SPI clock is not related to the FPGA’s 12 MHz clock, <code>spi_slave_tx</code> passes SCLK and CS through two-flop synchronizers before using them. This delays each edge by about 250 ns, so SCLK must be slow enough for the next bit to reach MISO before the MCU samples it. In simulation the link worked up to 2 MHz, and we run it at 1.25 MHz for margin. The MCU reads a frame every 10 ms, but new samples arrive only at 32 Hz, so most frames repeat the previous data. The <code>new_sample</code> status bit marks the frames that carry fresh data. The sequence number goes up with every frame read, and the XOR checksum lets the MCU detect corrupted transfers.</p>
-<table class="caption-top table">
-<caption>Table 1: FPGA-to-MCU frame format</caption>
-<thead>
-<tr class="header">
-<th>Byte</th>
-<th>Field</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>0</td>
-<td>Header 0xA5</td>
-</tr>
-<tr class="even">
-<td>1</td>
-<td>Sequence number</td>
-</tr>
-<tr class="odd">
-<td>2–3</td>
-<td>Raw ADC code</td>
-</tr>
-<tr class="even">
-<td>4–5</td>
-<td>Filtered</td>
-</tr>
-<tr class="odd">
-<td>6–7</td>
-<td>Baseline</td>
-</tr>
-<tr class="even">
-<td>8–9</td>
-<td>Delta</td>
-</tr>
-<tr class="odd">
-<td>10</td>
-<td>Status {scr_active, new_sample}</td>
-</tr>
-<tr class="even">
-<td>11</td>
-<td>SCR count</td>
-</tr>
-<tr class="odd">
-<td>12–13</td>
-<td>Last SCR amplitude</td>
-</tr>
-<tr class="even">
-<td>14</td>
-<td>Reserved (0)</td>
-</tr>
-<tr class="odd">
-<td>15</td>
-<td>XOR checksum of bytes 0–14</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="verification-and-resource-use" class="level3">
-<h3 class="anchored" data-anchor-id="verification-and-resource-use">Verification and Resource Use</h3>
-<p>We tested each module in simulation before testing the full design (Table 2), and all six testbenches passed.</p>
-<table class="caption-top table">
-<caption>Table 2: FPGA testbenches</caption>
-<colgroup>
-<col style="width: 54%">
-<col style="width: 45%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Testbench</th>
-<th>What is checked</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>tb_ads1118</code></td>
-<td>Configuration word, bit order, SCLK speed and the one-sample data delay against an ADS1118 model</td>
-</tr>
-<tr class="even">
-<td><code>tb_gsr_buffer</code></td>
-<td>Writes past the end of the buffer and reads back every address after wraparound</td>
-</tr>
-<tr class="odd">
-<td><code>tb_gsr_filter</code></td>
-<td>Every output, bit for bit, against noisy test vectors from the Python model</td>
-</tr>
-<tr class="even">
-<td><code>tb_gsr_features</code></td>
-<td>Calibration baseline, a step response (SCR detected), slow drift (no SCR) and a second bump (count = 2)</td>
-</tr>
-<tr class="odd">
-<td><code>tb_gsr_frame</code></td>
-<td>Header, checksum, sequence number, every field and <code>new_sample</code>, including a sample that arrives on the same cycle a frame is latched</td>
-</tr>
-<tr class="even">
-<td><code>tb_final_project</code></td>
-<td>End to end, from an ADS1118 model through <code>final_project</code> to an STM32 SPI master model at 1.25 MHz</td>
-</tr>
-</tbody>
-</table>
-<p>The end-to-end testbench checked 692 frames and 220 samples with no errors. It checks every frame’s header, checksum and sequence number, and checks every new sample against the filter model bit for bit. It also confirms that the baseline is set during calibration and that the test SCR is counted exactly once.</p>
-<p>Figure 4 shows the build results from Jacquard FPGA Studio. The design uses 14.6% of the UP5K’s logic cells and 4 of its 30 block RAMs, which is exactly the 16 kbit needed for the 1024 × 16 sample buffer. It uses none of the DSP blocks. The 12 MHz clock meets timing with a maximum frequency of 37.72 MHz, about three times the required rate.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="images/fpga_resources.png" class="img-fluid figure-img"></p>
-<figcaption>Figure 4: FPGA resource use and timing for final_project (Jacquard FPGA Studio)</figcaption>
-</figure>
-</div>
-</section>
-</section>
-<section id="mcu-design" class="level1">
-<h1>MCU Design</h1>
+<section id="overview" class="level2">
+<h2 class="anchored" data-anchor-id="overview">Overview</h2>
 <p>The MCU is the system controller: it reads the PPG sensor, collects the processed GSR data from the FPGA, combines both into a response score, and updates the display. Every 10 ms, a timer (TIM2) starts one pass that does five things in order: check the buttons and session, update the score, redraw the TFT, read the PPG sensor, and read the FPGA.</p>
 <section id="session-control-session.c-main.c" class="level3">
 <h3 class="anchored" data-anchor-id="session-control-session.c-main.c">Session Control (<code>SESSION.c</code>, <code>main.c</code>)</h3>
@@ -523,17 +296,9 @@ window.Quarto = {
 <section id="verification" class="level3">
 <h3 class="anchored" data-anchor-id="verification">Verification</h3>
 <p>We tested the MCU code on a computer before running it on the board. <code>test_session.c</code> runs the session, score and per-question code through a simulated session, and all 27 of its checks pass, including button debouncing, the per-question “too close” rule and SCR counting in the score. <code>test_ppg_proc.c</code> runs <code>PPG_PROC.c</code> on IR data and prints each beat in the same format as the UART B lines, so its output can be compared with the Python model (<code>ppg_model.py</code>). On the board, the link-error counts in the UART stream track header, checksum and sequence errors once per second, and <code>tft_compare.py</code> displays the UART data next to the TFT to confirm that the displayed values match.</p>
-</section>
-</section>
-<section id="new-hardware" class="level1">
-<h1>New Hardware</h1>
-<p>Four parts are new to the course: two sensors, an external ADC, and a large SPI display. On the MCU side, I²C is the new peripheral; on the FPGA side, embedded block RAM is the new IP.</p>
-<p><strong>MAX30102 PPG sensor.</strong> An optical pulse sensor with red and IR LEDs, a photodiode, and an 18-bit ADC with a 32-sample FIFO, read over I²C. Blood volume changes with each heartbeat and changes how much IR light reaches the photodiode. We confirmed the bus by reading PART_ID = 0x15, then set 100 samples/s, a 4096 nA range, and about 7 mA LED current.</p>
-<p><strong>GSR sensor.</strong> Two finger electrodes pass a small current through the skin; sweat gland activity raises conductance, which the module’s circuit turns into a slowly varying voltage.</p>
-<p><strong>ADS1118 ADC.</strong> A 16-bit delta-sigma ADC with a programmable gain amplifier and an SPI interface. We use single-shot mode on AIN0 at ±2.048 V full scale (62.5 µV per code), which resolves far smaller conductance changes than the STM32’s 12-bit ADC.</p>
-<p><strong>ILI9488 3.5-inch TFT.</strong> A 480×320 display driven over 4-wire SPI with 3 bytes per pixel. Because a full-screen redraw takes about 370 ms at 10 MHz (480 × 320 × 24 bits), the screen uses sweeping plots and partial updates instead.</p>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->
@@ -610,7 +375,7 @@ window.Quarto = {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp("https:\/\/kathy-guo811\.github\.io\/e155-final-project-site\/");
+        var filterRegex = new RegExp("https:\/\/kathy-guo811\.github\.io\/e155-final-project-report\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
@@ -938,19 +703,6 @@ window.Quarto = {
   });
   </script>
 </div> <!-- /content -->
-<footer class="footer">
-  <div class="nav-footer">
-    <div class="nav-footer-left">
-      &nbsp;
-    </div>   
-    <div class="nav-footer-center">
-<p>E155 Microprocessor-Based Systems · Harvey Mudd College · Fall 2026</p>
-</div>
-    <div class="nav-footer-right">
-      &nbsp;
-    </div>
-  </div>
-</footer>
 
 
 
