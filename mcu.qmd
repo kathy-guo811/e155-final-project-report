@@ -15,10 +15,10 @@ The Start and Reset buttons run the test. Start begins a 30 s calibration, then 
 The MCU reads the MAX30102's infrared (IR) channel over I²C at 100 Hz. Each sample goes through five steps:
 
 1. The first reading is subtracted from every later one, leaving only the pulse. The signal is then flipped, because the raw IR value dips at each beat and the flipped signal peaks there instead.
-2. A second-order Butterworth band-pass filter (0.5–4 Hz) removes slow drift from breathing and hand movement (below 0.5 Hz) and fast noise (above 4 Hz). The range covers heart rates from 30 to 240 bpm.
+2. A fourth-order Butterworth band-pass filter (0.5–4 Hz) removes slow drift from breathing and hand movement (below 0.5 Hz) and fast noise (above 4 Hz). The range covers heart rates from 30 to 240 bpm.
 3. The MCU tracks a decaying envelope of the recent peak height, which falls by 0.5% per sample (about a 2 s time constant). A beat starts when the signal rises above 35% of the envelope, so detection adjusts to both strong and weak pulses. The highest point before the signal falls back below the threshold is the beat.
 4. After each beat, the MCU ignores new peaks for at least 300 ms (or half the recent beat interval, whichever is longer), which skips the small second bump in each pulse (the dicrotic notch). The time between beats (the inter-beat interval, or IBI) is kept only if it is between 300 and 2000 ms and within 0.7–1.3× the recent median. Three rejections in a row clear the history so that a real change in heart rate is picked up.
-5. Heart rate is 60000 divided by the median of the last 5 IBIs, which keeps one bad beat from skewing it. Heart-rate variability (RMSSD) is the typical change between consecutive IBIs over the last 8.
+5. Heart rate is 60000 divided by the median of the last 5 IBIs, which keeps one bad beat from skewing it. Heart-rate variability (RMSSD) is the root mean square of the differences between consecutive IBIs over the last 8.
 
 If the IR reading drops below 50,000, no finger is on the sensor and processing resets. The first 2 s after a finger is placed are skipped while the filter settles.
 
@@ -41,7 +41,7 @@ During questioning, the MCU combines four signals into a live 0–100 score (Tab
 | Component                  | Weight | Full scale                          |
 |----------------------------|--------|-------------------------------------|
 | GSR delta above baseline   | 0.35   | 5 resting standard deviations (SDs) |
-| SCR events (decaying)      | 0.30   | Per-event amplitude                 |
+| SCR events (decaying)      | 0.30   | One 400-code SCR, decays over ~5 s  |
 | Heart rate above baseline  | 0.25   | 4 SDs (min SD 3 bpm)                |
 | RMSSD drop (HRV)           | 0.10   | 50% below baseline                  |
 
@@ -74,4 +74,25 @@ All sensor data, beats, scores and link-error counts stream over UART to a lapto
 
 ### Verification
 
-We tested the MCU code on a computer before running it on the board. `test_session.c` runs the session, score and per-question code through a simulated session, and all 27 of its checks pass, including button debouncing, the per-question "too close" rule and SCR counting in the score. `test_ppg_proc.c` runs `PPG_PROC.c` on IR data and prints each beat in the same format as the UART B lines, so its output can be compared with the Python model (`ppg_model.py`). On the board, the link-error counts in the UART stream track header, checksum and sequence errors once per second, and `tft_compare.py` displays the UART data next to the TFT to confirm that the displayed values match.
+We tested the MCU code on a computer before running it on the board.
+
+`test_session.c` runs the session, score and per-question code through a simulated session. All 27 checks pass:
+
+| Area | Checks | What is tested |
+|---|---|---|
+| Buttons | 2 | A bouncy press counts once; a press is accepted after 3 stable reads |
+| Session | 11 | Calibration and questioning lengths, question timing, Start ignored during calibration, Reset aborts |
+| Per-question results | 6 | +19 % vs. −4 % responses, warm-up question ignored, "too close" rule, missing data |
+| Score | 8 | Baselines, 400-code GSR floor, near 0 at rest, high during a stimulus, recovery, 2 SCRs counted |
+
+: Table 5: MCU host tests (`test_session.c`)
+
+![All 27 checks in `test_session.c` passing](images/test_session_pass.png){width=70%}
+
+To test the score, the program fakes a resting baseline, then a stimulus at 20 s: heart rate +12 bpm, GSR +400 codes and two SCRs, fading out by 40 s. The score stays at 0 at rest, peaks at 99 during the stimulus and returns to 0 once the stimulus ends.
+
+`test_ppg_proc.c` runs `PPG_PROC.c` on IR data and prints each beat in the same format as the UART B lines. We fed it 63 s of synthetic PPG from `ppg_model.py synth` (60, 75, 100 and 140 bpm, 94 known beats) and scored the output against the true beat times. The C code found all 94 beats with no misses or extra beats, and a mean inter-beat-interval error of 3.4 ms (max 10 ms), the same result as the Python model.
+
+![Host test of the C beat detector on synthetic PPG with 94 known beats](images/ppg_host_test.png)
+
+On the board, the UART stream reports header, checksum and sequence errors once per second (see [Results](results.qmd)).

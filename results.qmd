@@ -98,4 +98,4 @@ All 12 specs were met. The link ran 5 min with 0 checksum errors, and the displa
 
 ## Testbenches
 
-Before hardware implementation, each FPGA module was tested in simulation, and all six testbenches passed. The end-to-end testbench, `tb_final_project`, checked 692 frames and 220 samples with no errors. On the MCU side, `test_session.c` passed all 27 of its checks, and `test_ppg_proc.c` was compared against the Python model (`ppg_model.py`). See the [FPGA](fpga.qmd) and [MCU](mcu.qmd) pages for details.
+Before hardware implementation, each FPGA module was tested in simulation, and all testbenches passed. The end-to-end testbench, `tb_final_project`, checked 692 frames and 220 samples with no errors. On the MCU side, `test_session.c` passed all 27 of its checks, and `test_ppg_proc.c` was compared against the Python model (`ppg_model.py`). See the [FPGA](fpga.qmd) and [MCU](mcu.qmd) pages for details.
