@@ -35,11 +35,11 @@ All C and SystemVerilog source code for the project is in this [GitHub repositor
 ### Hardware References
 
 * MCU - STM32L432KC [[Datasheet DS11451](https://hmc-e155.github.io/assets/doc/ds11451-stm32l432kc.pdf)]
-* FPGA - iCE40 UltraPlus [[Family Data Sheet FPGA-DS-02008](https://hmc-e155.github.io/assets/doc/FPGA-DS-02008-2-0-iCE40-UltraPlus-Family-Data-Sheet.pdf)
+* FPGA - iCE40 UltraPlus [[Family Data Sheet FPGA-DS-02008](https://hmc-e155.github.io/assets/doc/FPGA-DS-02008-2-0-iCE40-UltraPlus-Family-Data-Sheet.pdf)]
 * UPduino v3.x [[Schematic and Documentation](https://github.com/tinyvision-ai-inc/UPduino-v3.0)]
 * PPG Sensor - MAX30102 [[Datasheet](https://www.analog.com/media/en/technical-documentation/data-sheets/max30102.pdf)]
 * GSR Sensor - ODAX-EDA-MB1 [[Datasheet](https://www.odaxtechnologies.com/datasheets/ODAX-EDA-MB1-R1.pdf)]
-* ADC - ADS1118 [[Datasheet SBAS457F](https://www.ti.com/lit/gpn/ADS1118)]
+* ADC - ADS1118 [[Datasheet](https://www.ti.com/lit/gpn/ADS1118)]
 * TFT Display - ILI9488 [[Specification](https://www.hpinfotech.ro/ILI9488.pdf)]
 
 ### Other Reference
