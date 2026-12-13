@@ -30,7 +30,7 @@ with K = 5. At 32 Hz, this gives a time constant of about 1 s, which removes fas
 
 While the MCU holds `mcu_cal` high, `gsr_features` averages the filtered signal in blocks of 512 samples (a 9-bit shift) and keeps the most recent full block's average as the baseline. Delta is the filtered value minus the baseline. A three-state FSM (IDLE, RISING, PEAK) detects SCRs in three steps:
 
-1. A response starts when the filtered signal rises by more than 40 codes (2.5 mV) between samples.
+1. A response starts when the filtered signal rises by more than 4 codes (0.25 mV).
 2. The FSM tracks the peak until the rise stops.
 3. It then records the amplitude (peak − onset) and increments an 8-bit count.
 
@@ -38,7 +38,7 @@ The detector stays off during calibration, and its `scr_active` output drives th
 
 ### Frame Builder and SPI Slave (`gsr_frame.sv`, `spi_slave_tx.sv`)
 
-Three clock cycles after each new sample, `gsr_frame` latches every value into the 16-byte frame in Table 1. This delay gives the buffer, filter and feature logic time to settle. `spi_slave_tx` latches the frame when the MCU pulls CS low and shifts it out MSB first on falling SCLK edges (SPI mode 0). Because the MCU's SPI clock is not related to the FPGA's 12 MHz clock, `spi_slave_tx` passes SCLK and CS through two-flop synchronizers before using them. This delays each edge by about 250 ns, so SCLK must be slow enough for the next bit to reach MISO before the MCU samples it. In simulation the link worked up to 2 MHz, and we run it at 1.25 MHz for margin. The MCU reads a frame every 10 ms, but new samples arrive only at 32 Hz, so most frames repeat the previous data. The `new_sample` status bit marks the frames that carry fresh data. The sequence number goes up with every frame read, and the XOR checksum lets the MCU detect corrupted transfers.
+Three clock cycles after each new sample, `gsr_frame` latches every value into the 16-byte frame in Table 1. This delay gives the buffer, filter and feature logic time to settle. `spi_slave_tx` latches the frame when the MCU pulls CS low and shifts it out MSB first on falling SCLK edges (SPI mode 0). Because the MCU's SPI clock is not related to the FPGA's 12 MHz clock, `spi_slave_tx` passes SCLK and CS through two-flop synchronizers before using them. This delays each edge by about 250 ns, so SCLK must be slow enough for the next bit to reach MISO before the MCU samples it. We run it at 1.25 MHz for margin. The MCU reads a frame every 10 ms, but new samples arrive only at 32 Hz, so most frames repeat the previous data. The `new_sample` status bit marks the frames that carry fresh data. The sequence number goes up with every frame read, and the XOR checksum lets the MCU detect corrupted transfers.
 
 | Byte  | Field                             |
 |-------|-----------------------------------|

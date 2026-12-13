@@ -28,7 +28,9 @@ All 12 specs were met. The link ran 5 min with 0 checksum errors, and the displa
 
 * Simultaneous data signal acquisition from the PPG and GSR sensors
 
-    Both sensor paths run together in one 10 ms MCU loop. In a 303 s run with both sensors attached, all 30,300 FPGA frames arrived with 0 header errors, 0 checksum errors and 0 sequence gaps.
+    Both sensor paths run together in one 10 ms MCU loop. In a 340 s run with both sensors attached, all 34,000 FPGA frames arrived with 0 header errors, 0 checksum errors and 0 sequence gaps, as shown in the final link-status line of the UART log:
+
+    # frames=34000 samples=11031 hdr_err=0 csum_err=0 seq_gaps=0
 
 * Acquire PPG signals at 100 Hz and GSR data at 32 Hz
 
@@ -52,7 +54,7 @@ All 12 specs were met. The link ran 5 min with 0 checksum errors, and the displa
 
 * Detect relative changes in GSR signal values compared to a stored baseline
 
-    In `tb_gsr_features`, a step gave a delta of 208 and exactly one SCR, and slow drift was ignored. `tb_final_project` set the baseline during calibration and detected exactly one SCR end to end, with an amplitude of 1240 codes (see Figure 2 on the [FPGA](fpga.qmd) page).
+    In `tb_gsr_features`, a step gave a delta of 208 and exactly one SCR, and slow drift was ignored. `tb_final_project` set the baseline during calibration and detected exactly one SCR end to end, with an amplitude of 1245 codes (see Figure 2 on the [FPGA](fpga.qmd) page).
 
 * Exchange sensor data and processed features between the MCU and FPGA through SPI
 
@@ -76,6 +78,8 @@ All 12 specs were met. The link ran 5 min with 0 checksum errors, and the displa
 
     Both plots and the numbers on the screen match the values streamed over UART, checked with `tft_compare.py`.
 
+    ![Replay of the 340 s session log in `tft_compare.py`, showing the PPG and GSR waveforms and the values on the TFT](images/tft_compare.png)
+
 * Refresh waveform plots at a minimum of 5 Hz
 
     PA0 is held high during every TFT draw. The plot-draw pulses repeat every 10.09 ms (99.1 Hz), one column per loop, and the longest pulse, a number redraw, is 0.35 ms. The display therefore updates far faster than the 5 Hz (200 ms) requirement and never overruns the 10 ms loop.
@@ -86,6 +90,12 @@ All 12 specs were met. The link ran 5 min with 0 checksum errors, and the displa
 
     Calibration lasts 3000 loops of 10 ms (30 s), and the `# BASELINE` UART line shows the stored values that the score is measured against.
 
+    From the 340 s session log:
+
+        # BASELINE hr_x10=672 hr_sd_x10=80 (ok) rmssd_x10=1680 (ok) gsr_sd=441 gsr_range=2207 (ok)
+
+    This is a resting heart rate of 67.2 bpm (SD 8.0 bpm), an RMSSD of 168 ms, and a GSR noise SD of 441 codes. All three baselines are valid.
+
 * Record responses over a 2-minute questioning period
 
     The session log shows 2 min of questioning split into six 20 s slots. The plot below comes from a full test session, with 30 s of calibration followed by six 20 s questions. The first two beats are low while the band-pass filter settles, after which the heart rate stays near the resting baseline of 67.2 bpm. During questioning it mostly stays within about 8 bpm of rest, with the largest rise to 86 bpm in Q5. The score peaks at 36 in Q1, driven by the GSR jump, and again at 25 in Q5 with the heart-rate rise. Over the session the mean score was 17 and the mean heart rate was 70.2 bpm, 3 bpm above rest.
@@ -94,7 +104,7 @@ All 12 specs were met. The link ran 5 min with 0 checksum errors, and the displa
 
 * Demonstrate reliable operation of the integrated system during a continuous 5-minute session
 
-    The full system ran for 303 s with PPG and GSR acquisition, FPGA processing, MCU calculations and TFT updates all at once. Across 30,300 frames there were no header, checksum or sequence errors.
+    The full system ran for 340 s with PPG and GSR acquisition, FPGA processing, MCU calculations and TFT updates all at once. Across 34,000 frames there were no header, checksum or sequence errors.
 
 ## Testbenches
 
