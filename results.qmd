@@ -52,7 +52,7 @@ All 12 specs were met. The link ran 5 min with 0 checksum errors, and the displa
 
 * Detect relative changes in GSR signal values compared to a stored baseline
 
-    In `tb_gsr_features`, a step gave a delta of 208 and exactly one SCR, and slow drift was ignored. `tb_final_project` detected exactly one SCR end to end.
+    In `tb_gsr_features`, a step gave a delta of 208 and exactly one SCR, and slow drift was ignored. `tb_final_project` set the baseline during calibration and detected exactly one SCR end to end, with an amplitude of 1240 codes (see Figure 2 on the [FPGA](fpga.qmd) page).
 
 * Exchange sensor data and processed features between the MCU and FPGA through SPI
 
@@ -70,7 +70,7 @@ All 12 specs were met. The link ran 5 min with 0 checksum errors, and the displa
 
 * Store and retrieve recent GSR samples using FPGA embedded BRAM
 
-    `tb_gsr_buffer` wrote a known sequence past the buffer's wrap point and read back every address. Every address held the expected value.
+    `tb_gsr_buffer` wrote a known sequence past the buffer's wrap point and read back every address. Every address held the expected value, with 0 errors (see Figure 3 on the [FPGA](fpga.qmd) page).
 
 * Display PPG and GSR waveforms simultaneously on the TFT
 

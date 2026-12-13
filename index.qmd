@@ -27,6 +27,11 @@ The work is split by signal so the FPGA turns raw GSR into features, and the MCU
 ![Summary screen](images/screen_summary.jpg)
 :::
 
+
+### Demo
+
+{{< video images/polygraph_demo.mp4 >}}
+
 ## Acknowledgements
 
 We would like to thank Prof. Spencer, Prof. Brake and all MicroPs grutors for their help and support throughout the project. We would also like to thank our first tester, [Ali El Seblani](https://www.linkedin.com/in/alielseblani/), for providing valuable feedback and improving our calibration and questioning flow by sitting through many early sessions.
