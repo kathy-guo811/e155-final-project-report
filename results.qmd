@@ -98,7 +98,7 @@ All 12 specs were met. The link ran 5 min with 0 checksum errors, and the displa
 
 * Record responses over a 2-minute questioning period
 
-    The session log shows 2 min of questioning split into six 20 s slots. The plot below comes from a full test session, with 30 s of calibration followed by six 20 s questions. The first two beats are low while the band-pass filter settles, after which the heart rate stays near the resting baseline of 67.2 bpm. During questioning it mostly stays within about 8 bpm of rest, with the largest rise to 86 bpm in Q5. The score peaks at 36 in Q1, driven by the GSR jump, and again at 25 in Q5 with the heart-rate rise. Over the session the mean score was 17 and the mean heart rate was 70.2 bpm, 3 bpm above rest.
+    The session log shows 2 min of questioning split into six 20 s slots. The plot below comes from a full test session, with 30 s of calibration followed by six 20 s questions. The first two beats are low while the band-pass filter settles, after which the heart rate stays near the resting baseline of 67.2 bpm. During questioning it mostly stays within about 8 bpm of rest, with the largest rise to 86 bpm in Q5. The score peaks at 36 in Q1, driven by the GSR jump, reaches 30 in Q2, and rises to 25 in Q5 with the heart-rate rise. Over the session the mean score was 17 and the mean heart rate was 70.2 bpm, 3 bpm above rest.
 
     ![Heart rate (top) and response score (bottom) over one test session. The dashed line is the resting heart rate stored during calibration.](images/session_hr_score.png)
 
