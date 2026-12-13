@@ -46,6 +46,8 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-445b8638c3d06994fee0907d791121c4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/videojs/video.min.js"></script>
+<link href="site_libs/quarto-contrib/videojs/video-js.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -137,7 +139,10 @@ ul.task-list li input[type="checkbox"] {
   <ul>
   <li><a href="#project-abstract" id="toc-project-abstract" class="nav-link active" data-scroll-target="#project-abstract">Project Abstract</a></li>
   <li><a href="#system-block-diagram" id="toc-system-block-diagram" class="nav-link" data-scroll-target="#system-block-diagram">System Block Diagram</a></li>
-  <li><a href="#polygraph-in-use" id="toc-polygraph-in-use" class="nav-link" data-scroll-target="#polygraph-in-use">Polygraph in Use</a></li>
+  <li><a href="#polygraph-in-use" id="toc-polygraph-in-use" class="nav-link" data-scroll-target="#polygraph-in-use">Polygraph in Use</a>
+  <ul class="collapse">
+  <li><a href="#demo" id="toc-demo" class="nav-link" data-scroll-target="#demo">Demo</a></li>
+  </ul></li>
   <li><a href="#acknowledgements" id="toc-acknowledgements" class="nav-link" data-scroll-target="#acknowledgements">Acknowledgements</a></li>
   </ul>
 </nav>
@@ -222,6 +227,10 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 </div>
+<section id="demo" class="level3">
+<h3 class="anchored" data-anchor-id="demo">Demo</h3>
+<div class="quarto-video"><video id="video_shortcode_videojs_video1" class="video-js vjs-default-skin vjs-big-play-centered vjs-fluid" controls="" preload="auto" data-setup="{}" title=""><source src="images/polygraph_demo.mp4"></video></div>
+</section>
 </section>
 <section id="acknowledgements" class="level2">
 <h2 class="anchored" data-anchor-id="acknowledgements">Acknowledgements</h2>
@@ -632,6 +641,7 @@ ul.task-list li input[type="checkbox"] {
   });
   </script>
 </div> <!-- /content -->
+<script>videojs(video_shortcode_videojs_video1);</script>
 
 
 

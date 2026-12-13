@@ -225,7 +225,7 @@ ul.task-list li input[type="checkbox"] {
 <li><p>Process GSR signals on the FPGA, including filtering and baseline-change detection</p>
 <p><code>tb_gsr_filter</code> fed 1024 noisy input samples into the filter and checked every output bit by bit against the Python model, with 0 mismatches.</p></li>
 <li><p>Detect relative changes in GSR signal values compared to a stored baseline</p>
-<p>In <code>tb_gsr_features</code>, a step gave a delta of 208 and exactly one SCR, and slow drift was ignored. <code>tb_final_project</code> detected exactly one SCR end to end.</p></li>
+<p>In <code>tb_gsr_features</code>, a step gave a delta of 208 and exactly one SCR, and slow drift was ignored. <code>tb_final_project</code> set the baseline during calibration and detected exactly one SCR end to end, with an amplitude of 1240 codes (see Figure 2 on the <a href="./fpga.html">FPGA</a> page).</p></li>
 <li><p>Exchange sensor data and processed features between the MCU and FPGA through SPI</p>
 <p>CS stays low for 126.26 µs per frame, which is 128 SCLK cycles at 1.25 MHz plus short gaps between the 16 bytes.</p>
 <div class="quarto-figure quarto-figure-center">
@@ -249,7 +249,7 @@ ul.task-list li input[type="checkbox"] {
 </figure>
 </div></li>
 <li><p>Store and retrieve recent GSR samples using FPGA embedded BRAM</p>
-<p><code>tb_gsr_buffer</code> wrote a known sequence past the buffer’s wrap point and read back every address. Every address held the expected value.</p></li>
+<p><code>tb_gsr_buffer</code> wrote a known sequence past the buffer’s wrap point and read back every address. Every address held the expected value, with 0 errors (see Figure 3 on the <a href="./fpga.html">FPGA</a> page).</p></li>
 <li><p>Display PPG and GSR waveforms simultaneously on the TFT</p>
 <p>Both plots and the numbers on the screen match the values streamed over UART, checked with <code>tft_compare.py</code>.</p></li>
 <li><p>Refresh waveform plots at a minimum of 5 Hz</p>
