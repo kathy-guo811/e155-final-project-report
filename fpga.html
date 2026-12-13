@@ -333,11 +333,11 @@ window.Quarto = {
 </tbody>
 </table>
 <p>The end-to-end testbench checked 692 frames and 220 samples with no errors. It checks every frame’s header, checksum and sequence number, and checks every new sample against the filter model bit for bit. It also confirms that the baseline is set during calibration and that the test SCR is counted exactly once.</p>
-<p>Figure 2 shows the end-to-end simulation. The baseline is set to 0x1F6E (8046 codes) during calibration. When the simulated skin response rises, <code>scr_active</code> goes high for the rise, then the detector records one SCR (<code>scr_count</code> = 1) with amplitude 0x04D8 (1240 codes).</p>
+<p>Figure 2 shows the end-to-end testbench result. All 692 frames and 220 samples matched the model with 0 errors. The baseline was set to 8046 codes during calibration, no SCRs were detected before the test bump, and exactly one SCR was detected with an amplitude of 1245 codes.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/tb_final_project_waves.png" class="img-fluid figure-img"></p>
-<figcaption>Figure 2: End-to-end simulation of final_project (tb_final_project)</figcaption>
+<p><img src="images/tb_final_project_result.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 2: End-to-end testbench result (tb_final_project)</figcaption>
 </figure>
 </div>
 <p>Figure 3 shows the buffer testbench, run with an 8-entry buffer (<code>AW</code> = 3) so the wraparound is easy to see. Samples 0x65–0x6E are written past the wrap point, then every address is read back, and <code>errors</code> stays 0.</p>
