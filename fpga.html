@@ -225,7 +225,7 @@ window.Quarto = {
 <h3 class="anchored" data-anchor-id="baseline-and-scr-detection-gsr_features.sv">Baseline and SCR Detection (<code>gsr_features.sv</code>)</h3>
 <p>While the MCU holds <code>mcu_cal</code> high, <code>gsr_features</code> averages the filtered signal in blocks of 512 samples (a 9-bit shift) and keeps the most recent full block’s average as the baseline. Delta is the filtered value minus the baseline. A three-state FSM (IDLE, RISING, PEAK) detects SCRs in three steps:</p>
 <ol type="1">
-<li>A response starts when the filtered signal rises by more than 40 codes (2.5 mV) between samples.</li>
+<li>A response starts when the filtered signal rises by more than 4 codes (0.25 mV).</li>
 <li>The FSM tracks the peak until the rise stops.</li>
 <li>It then records the amplitude (peak − onset) and increments an 8-bit count.</li>
 </ol>
@@ -233,7 +233,7 @@ window.Quarto = {
 </section>
 <section id="frame-builder-and-spi-slave-gsr_frame.sv-spi_slave_tx.sv" class="level3">
 <h3 class="anchored" data-anchor-id="frame-builder-and-spi-slave-gsr_frame.sv-spi_slave_tx.sv">Frame Builder and SPI Slave (<code>gsr_frame.sv</code>, <code>spi_slave_tx.sv</code>)</h3>
-<p>Three clock cycles after each new sample, <code>gsr_frame</code> latches every value into the 16-byte frame in Table 1. This delay gives the buffer, filter and feature logic time to settle. <code>spi_slave_tx</code> latches the frame when the MCU pulls CS low and shifts it out MSB first on falling SCLK edges (SPI mode 0). Because the MCU’s SPI clock is not related to the FPGA’s 12 MHz clock, <code>spi_slave_tx</code> passes SCLK and CS through two-flop synchronizers before using them. This delays each edge by about 250 ns, so SCLK must be slow enough for the next bit to reach MISO before the MCU samples it. In simulation the link worked up to 2 MHz, and we run it at 1.25 MHz for margin. The MCU reads a frame every 10 ms, but new samples arrive only at 32 Hz, so most frames repeat the previous data. The <code>new_sample</code> status bit marks the frames that carry fresh data. The sequence number goes up with every frame read, and the XOR checksum lets the MCU detect corrupted transfers.</p>
+<p>Three clock cycles after each new sample, <code>gsr_frame</code> latches every value into the 16-byte frame in Table 1. This delay gives the buffer, filter and feature logic time to settle. <code>spi_slave_tx</code> latches the frame when the MCU pulls CS low and shifts it out MSB first on falling SCLK edges (SPI mode 0). Because the MCU’s SPI clock is not related to the FPGA’s 12 MHz clock, <code>spi_slave_tx</code> passes SCLK and CS through two-flop synchronizers before using them. This delays each edge by about 250 ns, so SCLK must be slow enough for the next bit to reach MISO before the MCU samples it. We run it at 1.25 MHz for margin. The MCU reads a frame every 10 ms, but new samples arrive only at 32 Hz, so most frames repeat the previous data. The <code>new_sample</code> status bit marks the frames that carry fresh data. The sequence number goes up with every frame read, and the XOR checksum lets the MCU detect corrupted transfers.</p>
 <table class="caption-top table">
 <caption>Table 1: FPGA-to-MCU frame format</caption>
 <thead>

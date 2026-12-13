@@ -198,7 +198,8 @@ ul.task-list li input[type="checkbox"] {
 <p>All 12 specs were met. The link ran 5 min with 0 checksum errors, and the displayed heart rate matched an Apple Watch. We captured the timing-critical signals on a Keysight DSOX1204G oscilloscope and plotted the synthetic PPG test in Python.</p>
 <ul>
 <li><p>Simultaneous data signal acquisition from the PPG and GSR sensors</p>
-<p>Both sensor paths run together in one 10 ms MCU loop. In a 303 s run with both sensors attached, all 30,300 FPGA frames arrived with 0 header errors, 0 checksum errors and 0 sequence gaps.</p></li>
+<p>Both sensor paths run together in one 10 ms MCU loop. In a 340 s run with both sensors attached, all 34,000 FPGA frames arrived with 0 header errors, 0 checksum errors and 0 sequence gaps, as shown in the final link-status line of the UART log:</p>
+<p># frames=34000 samples=11031 hdr_err=0 csum_err=0 seq_gaps=0</p></li>
 <li><p>Acquire PPG signals at 100 Hz and GSR data at 32 Hz</p>
 <p>Each pulse on the ADS1118 chip-select line is one GSR conversion started by <code>tick_gen</code>. The scope measures 32.107 Hz, matching the 12 MHz ÷ 375,000 design rate, so the GSR path samples at 32 Hz instead of the 25 Hz in our proposal.</p>
 <div class="quarto-figure quarto-figure-center">
@@ -225,7 +226,7 @@ ul.task-list li input[type="checkbox"] {
 <li><p>Process GSR signals on the FPGA, including filtering and baseline-change detection</p>
 <p><code>tb_gsr_filter</code> fed 1024 noisy input samples into the filter and checked every output bit by bit against the Python model, with 0 mismatches.</p></li>
 <li><p>Detect relative changes in GSR signal values compared to a stored baseline</p>
-<p>In <code>tb_gsr_features</code>, a step gave a delta of 208 and exactly one SCR, and slow drift was ignored. <code>tb_final_project</code> set the baseline during calibration and detected exactly one SCR end to end, with an amplitude of 1240 codes (see Figure 2 on the <a href="./fpga.html">FPGA</a> page).</p></li>
+<p>In <code>tb_gsr_features</code>, a step gave a delta of 208 and exactly one SCR, and slow drift was ignored. <code>tb_final_project</code> set the baseline during calibration and detected exactly one SCR end to end, with an amplitude of 1245 codes (see Figure 2 on the <a href="./fpga.html">FPGA</a> page).</p></li>
 <li><p>Exchange sensor data and processed features between the MCU and FPGA through SPI</p>
 <p>CS stays low for 126.26 µs per frame, which is 128 SCLK cycles at 1.25 MHz plus short gaps between the 16 bytes.</p>
 <div class="quarto-figure quarto-figure-center">
@@ -251,7 +252,13 @@ ul.task-list li input[type="checkbox"] {
 <li><p>Store and retrieve recent GSR samples using FPGA embedded BRAM</p>
 <p><code>tb_gsr_buffer</code> wrote a known sequence past the buffer’s wrap point and read back every address. Every address held the expected value, with 0 errors (see Figure 3 on the <a href="./fpga.html">FPGA</a> page).</p></li>
 <li><p>Display PPG and GSR waveforms simultaneously on the TFT</p>
-<p>Both plots and the numbers on the screen match the values streamed over UART, checked with <code>tft_compare.py</code>.</p></li>
+<p>Both plots and the numbers on the screen match the values streamed over UART, checked with <code>tft_compare.py</code>.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/tft_compare.png" class="img-fluid figure-img"></p>
+<figcaption>Replay of the 340 s session log in <code>tft_compare.py</code>, showing the PPG and GSR waveforms and the values on the TFT</figcaption>
+</figure>
+</div></li>
 <li><p>Refresh waveform plots at a minimum of 5 Hz</p>
 <p>PA0 is held high during every TFT draw. The plot-draw pulses repeat every 10.09 ms (99.1 Hz), one column per loop, and the longest pulse, a number redraw, is 0.35 ms. The display therefore updates far faster than the 5 Hz (200 ms) requirement and never overruns the 10 ms loop.</p>
 <div class="quarto-figure quarto-figure-center">
@@ -261,9 +268,12 @@ ul.task-list li input[type="checkbox"] {
 </figure>
 </div></li>
 <li><p>Complete a 30-second baseline calibration test</p>
-<p>Calibration lasts 3000 loops of 10 ms (30 s), and the <code># BASELINE</code> UART line shows the stored values that the score is measured against.</p></li>
+<p>Calibration lasts 3000 loops of 10 ms (30 s), and the <code># BASELINE</code> UART line shows the stored values that the score is measured against.</p>
+<p>From the 340 s session log:</p>
+<pre><code>  # BASELINE hr_x10=672 hr_sd_x10=80 (ok) rmssd_x10=1680 (ok) gsr_sd=441 gsr_range=2207 (ok)</code></pre>
+<p>This is a resting heart rate of 67.2 bpm (SD 8.0 bpm), an RMSSD of 168 ms, and a GSR noise SD of 441 codes. All three baselines are valid.</p></li>
 <li><p>Record responses over a 2-minute questioning period</p>
-<p>The session log shows 2 min of questioning split into six 20 s slots. The plot below comes from a full test session, with 30 s of calibration followed by six 20 s questions. The first two beats are low while the band-pass filter settles, after which the heart rate stays near the resting baseline of 67.2 bpm. During questioning it mostly stays within about 8 bpm of rest, with the largest rise to 86 bpm in Q5. The score peaks at 36 in Q1, driven by the GSR jump, and again at 25 in Q5 with the heart-rate rise. Over the session the mean score was 17 and the mean heart rate was 70.2 bpm, 3 bpm above rest.</p>
+<p>The session log shows 2 min of questioning split into six 20 s slots. The plot below comes from a full test session, with 30 s of calibration followed by six 20 s questions. The first two beats are low while the band-pass filter settles, after which the heart rate stays near the resting baseline of 67.2 bpm. During questioning it mostly stays within about 8 bpm of rest, with the largest rise to 86 bpm in Q5. The score peaks at 36 in Q1, driven by the GSR jump, reaches 30 in Q2, and rises to 25 in Q5 with the heart-rate rise. Over the session the mean score was 17 and the mean heart rate was 70.2 bpm, 3 bpm above rest.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="images/session_hr_score.png" class="img-fluid figure-img"></p>
@@ -271,7 +281,7 @@ ul.task-list li input[type="checkbox"] {
 </figure>
 </div></li>
 <li><p>Demonstrate reliable operation of the integrated system during a continuous 5-minute session</p>
-<p>The full system ran for 303 s with PPG and GSR acquisition, FPGA processing, MCU calculations and TFT updates all at once. Across 30,300 frames there were no header, checksum or sequence errors.</p></li>
+<p>The full system ran for 340 s with PPG and GSR acquisition, FPGA processing, MCU calculations and TFT updates all at once. Across 34,000 frames there were no header, checksum or sequence errors.</p></li>
 </ul>
 </section>
 <section id="testbenches" class="level2">
